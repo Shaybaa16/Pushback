@@ -133,7 +133,7 @@ Fields come in this order so the verdict streams first.
 - The final model is chosen after the eval suite has run with the founder's framework.
 - **Privacy [G21], decided 2026-12-16:** the founder accepts Gemini's **free tier** as the fallback, even though Google may use free-tier prompts *(verify)*. So the privacy line makes no training claim ("never shared" only), and the footer names the AI providers.
 
-## 5. Data model (Supabase, Postgres, US East)
+## 5. Data model (Supabase, Postgres, Frankfurt)
 
 | Table | Columns | Notes |
 |---|---|---|

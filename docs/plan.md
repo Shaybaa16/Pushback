@@ -54,7 +54,7 @@ Pushback/                  git repo → github.com/Shaybaa16/Pushback (public)
 | `tests/e2e/*.spec.ts` | Core loop, paywall, examples-don't-paywall (mock provider) | 12 |
 | `.env.example` | Variable names only, no values | — |
 
-**Stack:** Next.js (App Router) + TypeScript, Tailwind + shadcn/ui, the Vercel AI SDK (`streamObject`, Groq + Google providers), Supabase (`@supabase/ssr`), Stripe, PostHog, Zod, Vitest, Playwright. Supabase and Vercel functions in US East (`iad1`).
+**Stack:** Next.js (App Router) + TypeScript, Tailwind + shadcn/ui, the Vercel AI SDK (`streamObject`, Groq + Google providers), Supabase (`@supabase/ssr`), Stripe, PostHog, Zod, Vitest, Playwright. Supabase is in **Frankfurt (`eu-central-1`)**, so Vercel functions run in **`fra1`** (`app/vercel.json`) [P9].
 
 **Deploys [G11]:** Vercel deploys every push to `main` to production. **The founder's acceptance of this plan counts as the OK for production deploys during the build** (the URL has no real users yet). One more explicit OK is needed before the submission deploy (step 16). *(Confirmed by the founder 2026-12-16.)*
 
@@ -62,7 +62,7 @@ Pushback/                  git repo → github.com/Shaybaa16/Pushback (public)
 Claude never reads `.env*` files or handles keys, so these are done by the founder. Each takes a few minutes. **Never paste a key into chat:** keys go only into `app/.env.local` (opened in Notepad) and Vercel → Settings → Environment Variables. `.env.example` lists the names.
 
 **Thursday, one 15-minute block before step 1 [P11]:**
-1. Supabase → Project Settings → General: check the **region** (US East expected) [P9]. Tell Claude the region.
+1. Supabase → Project Settings → General: check the **region** [P9]. Tell Claude the region. *(Done 2026-12-16: Frankfurt, eu-central-1.)*
 2. Supabase → Authentication → Sign In / Providers: turn on **Allow anonymous sign-ins** [P3].
 3. Google AI Studio (signed in with the project Gmail account): create a **Gemini API key** [P8].
 4. Have ready: the Supabase URL + anon (publishable) key + service role key, the Groq key, the Gemini key. They go into `.env.local` once step 1 has made the file from `.env.example`.
@@ -83,7 +83,7 @@ Every step ends with: its proof passing, `npm run build && npm run lint && npm t
 Schedule re-planned from Thu 17 morning [G22].
 
 ### Thu 17: the core loop live, plus quality
-1. **Scaffold + live URL.** `create-next-app` in `app/` (TypeScript, Tailwind, ESLint, `src/`), shadcn/ui, Vitest, Playwright. `.gitignore` with `.env*` **before the first commit**. `.env.example`. `git init`, first commit, push, Vercel project (root `app`, region `iad1`).
+1. **Scaffold + live URL.** `create-next-app` in `app/` (TypeScript, Tailwind, ESLint, `src/`), shadcn/ui, Vitest, Playwright. `.gitignore` with `.env*` **before the first commit**. `.env.example`. `git init`, first commit, push, Vercel project (root `app`, region `fra1`).
    *Proof:* build + lint pass. The production URL shows the placeholder page.
 2. **Critique engine, no UI.** `schema.ts`, `input.ts`, `provider.ts` (Groq, Gemini, mock), `critique.ts`, the placeholder `scoring-guide.md`, and `/api/critique` without a database.
    *Proof:* unit tests for the schema and input. `curl` streams a real critique that passes the schema. **Check:** streaming with a strict schema works on Groq + gpt-oss through the AI SDK; if not, use JSON mode + Zod [G15]. Measure time to first token at each reasoning setting [G3]. Force a Groq error → Gemini answers [G14].
