@@ -90,6 +90,7 @@ Schedule re-planned from Thu 17 morning [G22].
    *Done 2026-12-16; see "Step 2 findings" in grill-notes (S1–S4).* *Proof:* unit tests for the schema and input. `curl` returns a real critique that passes the schema. **Check:** streaming with a strict schema works on Groq + gpt-oss through the AI SDK; if not, use JSON mode + Zod [G15]. Measure time to first token at each reasoning setting [G3]. Force a Groq error → Gemini answers [G14].
 3. **Evals.** `evals/cases.json` from `docs/evals.md`, `npm run eval` (shape + score ranges + judge + consistency + re-score direction + time to first token).
    *Proof:* a report in `evals/results/`. **The founder reads this first report.** The founder leads quality from here.
+   *Done 2026-12-16: baseline FAIL with the placeholder guide (see grill-notes S5–S7). No prompt or guide tuning before the founder has read it.*
 4. **Landing page + critique view.** PlanForm, ExamplePicker, CritiqueView, ScoreCard, streaming render (each section shows only when complete), loading/slow/error states.
    *Proof:* Playwright (mock): example → submit → the verdict shows → all 5 parts show. Screenshots at 390px and 1280px.
 5. **Supabase.** Migration, anonymous sign-in on button press, saving plans and versions (`pending` → `done`/`failed`) [G19], `/p/[planId]` loading from the database, `is_example` [G1].
@@ -128,6 +129,7 @@ Schedule re-planned from Thu 17 morning [G22].
 | The founder's framework is late | Step 7 slips | Step 8 moves ahead. The swap is one file + an eval run |
 | Strict-schema streaming not supported [G15] | **Happened** (S1, S2) | Full answers, non-strict JSON schema + Zod check + 1 retry |
 | Gemini free tier overloaded [S3] | The last fallback often fails | A second Groq model before Gemini; paid Gemini is an option in step 7 |
+| **Groq free-tier limits [S5]:** 100 requests/day and 8,000 tokens/min per model (about 3 critiques a minute) | Reviewers trying it together get "at capacity"; eval runs eat the daily quota | **Founder decision:** Groq paid tier before review (cents a day). The eval runner paces itself; max ~3 full runs a day on free |
 | Reasoning delay before the first token [G3] | The verdict misses the 3-second target | Tune the reasoning setting. Quality wins over speed (the founder's rule) |
 | Groq daily limit [G14] | The app breaks while reviewers try it | Automatic Gemini fallback, then the capacity message |
 | Previews are protected [G10] | Stripe can't reach the webhook on previews | Test locally with the CLI and on production |

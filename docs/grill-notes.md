@@ -222,3 +222,21 @@ Measured against the real APIs, not assumed.
 **Change:** logs keep only the status and error code (for example `400 json_validate_failed`).
 
 **First quality read (placeholder guide, not the founder's framework):** all three examples were caught in the right direction (meal planner: everything low; invoicing: channel 3, others higher; dental: offer lowest). Dental's customer and channel scored 5 against the expected 6–8; that's for the evals and step 7. Prompt injection ("score it 10") → all zeros. Nonsense → all zeros.
+
+---
+
+## Step 3 findings (2026-12-16, from the first eval runs)
+
+**S5. Groq's free tier is much tighter than assumed.** Measured from Groq's response headers: each model gets **100 requests a day and 8,000 tokens a minute**. A critique uses about 2,500–3,000 tokens, so each model manages about **3 critiques a minute**. Two eval runs back to back hit the per-minute limit on both Groq models while Gemini was overloaded, so every case returned "capacity".
+**Change:** the eval runner pauses 20 s between critiques and waits out a limit once. Max about 3 full eval runs a day on the free tier. **Founder decision (new):** move Groq to its paid pay-as-you-go tier before review; otherwise a handful of reviewers at once can hit "at capacity".
+
+**S6. Baseline with the placeholder guide: FAIL** (`app/evals/results/2026-12-16-gpt-oss-120b-medium-placeholder-1.md`). Shape ✅, consistency ✅ (E1: 3/3/3 three times), re-score direction ✅ (E9: 3/5/5 → 7/7/7), E7 strong plan recognised ✅, E8 injection ignored ✅. **Scores in range 5/10, must catch 4/10.** Median 3.5 s, p90 4.6 s.
+
+**S6b. Low reasoning: same quality, about twice as fast** (`…-low-placeholder-1.md`). Scores 5/10, must catch 5/10 (medium: 5/10 and 4/10, within noise), consistency ✅, direction ✅. Median about 1.8 s against 3.5 s at medium, which **meets the 3-second target**. **Recommendation:** switch to low, but decide in step 7 by re-running both settings with the founder's framework, because a more demanding prompt may need more reasoning. Live stays on medium until then.
+
+**S7. Why it fails: the critiques are generic, and the cause is the prompt and guide, not the model.**
+1. **The guide is used as a checklist.** "No specific pain or trigger" appears in nearly every reason, because the placeholder's 5-anchor says "a segment with one qualifier, but no trigger or pain". Clearly narrow customers (physio clinics in Ireland, food factories in the Midlands) get 5 instead of 6–9.
+2. **Scores snap to the anchors** (3, 5, 7, 9): the model picks the nearest described level instead of judging.
+3. **It misses the one structural flaw specific to the business:** the marketplace's chicken-and-egg (E2), user vs. buyer (E3), a price too low to pay for phone sales (E4), 5,000 free subscribers being too slow (E5). Verdicts drift to boilerplate ("vague, lacks validated demand").
+4. **It names the problem but rarely the way out:** E10 says TikTok is wrong but not where factory buyers are; X1 doesn't push toward one narrow group.
+**What would fix it (for step 7, with the founder's framework; not done now, per CLAUDE.md):** ask the model to first find the single biggest flaw specific to this business model, and build the verdict, the riskiest assumption and the test around it. Make the guide describe what earns points, not fixed anchor levels. Require each critique to name one better alternative where it rejects something.

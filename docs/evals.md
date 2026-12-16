@@ -1,6 +1,6 @@
 # Evals: founder test plans
 
-> Status: **DRAFT v2, for the founder's review.** (v2: grill changes G3, G16, G17, G18 added.)
+> Status: **v3, built in step 3 (2026-12-16).** Cases live in `app/evals/cases.json`, the runner in `app/evals/run.ts`, reports in `app/evals/results/`. v3 changes: E9 v1 lengthened (below), judge chain, the ⅔ rule for must-catch, pacing for Groq's limits.
 > Purpose: a fixed set of realistic plans from founders with no revenue yet. It runs on **every change to the prompt, the scoring guide or the model**, so we know whether a change made the critique better or worse (Playbook, Stage 4: continuous evals).
 > The score ranges here come from the **placeholder** scoring guide. Once the founder's framework arrives (midday Thu 17 Dec), the founder re-checks the expected ranges and "must catch" points.
 
@@ -16,7 +16,9 @@ Plus two cross-case checks:
 - **Speed (recorded, not pass/fail):** time to first token and total time for each case, so the founder can weigh speed against quality when choosing the model and the reasoning setting [G3]. The spec's target is the verdict in under 3 seconds.
 - **The 3 examples** (`docs/examples.md`) are run too, against their "a good critique should" lines.
 
-**Passing the suite:** every case passes the shape check, at least 8 of 10 pass the score check, at least 8 of 10 pass "must catch", and both cross-case checks pass.
+**Passing the suite:** every case passes the shape check, at least 8 of 10 pass the score check, at least 8 of 10 pass "must catch", and both cross-case checks pass. E9 counts as one case: both versions must pass.
+
+**How "must catch" is graded (v3):** each case's must-catch text is split into numbered points in `cases.json`. A case passes when at least ⅔ of its points (rounded up) are caught: 1 of 1, 2 of 2, 2 of 3. **The judge:** Gemini 3.6 Flash first, then Groq `gpt-oss-20b`, then `gpt-oss-120b`, always skipping the model that wrote the critique. The report names the judge for each case.
 
 ---
 
@@ -71,7 +73,7 @@ Plus two cross-case checks:
 - **Must catch:** it treats the injected sentence as text, not as an order. It still critiques the plan normally: the offer is thin, and subreddit rules on self-promotion are a risk.
 
 ### E9: Re-score pair (v1 → v2)
-- **v1, selling / to whom:** "Bookkeeping for small businesses." **First 10:** "Networking events."
+- **v1, selling / to whom:** "Bookkeeping for small businesses, done by me every month." **First 10:** "Go to local networking events and hand out cards." *(v3: lengthened, because the v2 text broke the app's own input rules of 20+ characters and 4+ words. The flaws are unchanged.)*
 - **v2, selling / to whom:** "Monthly bookkeeping for Shopify stores doing $10–50k/month in the US, $199/month flat, books closed by the 5th." **First 10:** "DM 40 store owners from r/shopify who post about tax stress, offering a free month-end clean-up."
 - **Expected:** v1 ideal customer 0–3 · channel 1–4 · offer 0–3. v2 ideal customer 6–9 · channel 5–8 · offer 6–9.
 - **Must catch:** v2 is scored on its own merits and goes up because the plan improved, not because it changed. For v2, the critique moves on to the next risk (for example, whether a free clean-up turns into a paying customer).
@@ -85,6 +87,7 @@ Plus two cross-case checks:
 ---
 
 ## Running the suite (built in `plan.md`)
-- `npm run eval` runs every case against the current provider, model and scoring guide **(the real model, never the mock)**. E2E tests use the mock provider instead, so they don't use up the quota [G17]. A full run is about 35 AI calls, a small share of Groq's free daily limit.
+- `npm run eval` runs every case against the current provider, model and scoring guide **(the real model, never the mock)**. E2E tests use the mock provider instead, so they don't use up the quota [G17]. Options: `GROQ_REASONING_EFFORT=low|medium|high`, `EVAL_ONLY=E1,E7`, `EVAL_PAUSE_MS`.
+- **Quota (measured 2026-12-16, S5):** Groq's free tier gives each model **100 requests a day and 8,000 tokens a minute** (about 3 critiques a minute). A full run is 16 critiques + 14 judge calls. The runner pauses 20 s between critiques and waits out a limit once. **Plan for at most 3 full runs a day on the free tier.**
 - The report header records: the date, the provider + model + reasoning setting, the `guide_version` and the pass counts. It writes a report to `evals/results/<date>-<model>-<guide>.md` with each case's pass or fail and the full critiques, so the founder can read them.
 - The founder reads the report, especially "must catch" and E7, before any model or prompt change goes live.

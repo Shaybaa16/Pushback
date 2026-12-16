@@ -78,3 +78,16 @@ export function getModelChain(provider = process.env.AI_PROVIDER ?? "groq"): Mod
       return [groqEntry(), groqEntry(GROQ_BACKUP_MODEL), geminiEntry()];
   }
 }
+
+/**
+ * Models that grade critiques in the evals. Never the model that wrote the critique
+ * (docs/evals.md, G18). Gemini first; its free tier is flaky (S3), so Groq models follow.
+ */
+export function getJudgeChain(writerId: string): ModelEntry[] {
+  const all = [
+    { ...geminiEntry(), timeoutMs: 40_000 },
+    groqEntry(GROQ_BACKUP_MODEL),
+    groqEntry(GROQ_MODEL),
+  ];
+  return all.filter((e) => e.id !== writerId);
+}
