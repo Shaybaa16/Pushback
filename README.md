@@ -2,7 +2,7 @@
 
 Pushback pressure-tests a pre-revenue founder's go-to-market plan. Write it in two sentences and get the pushback a sharp advisor would give you: a verdict, the riskiest assumption, three scores, three questions you can't answer yet, and one test to run this week. Then revise and re-score.
 
-**Status:** in progress. Live URL, setup and architecture notes are added as the build goes.
+**Live:** https://pushback-mu.vercel.app (in progress; setup and architecture notes are added as the build goes).
 
 ## How this repo is organised
 - `docs/`: how the product was decided, in order: `intent.md` → `spec.md` → `plan.md`, plus the example plans, the eval cases and the review notes (`grill-notes.md`).
