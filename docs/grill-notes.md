@@ -203,3 +203,22 @@ The founder accepted the plan but asked Claude to stress-test it first from a de
 **P12. Keys reaching Claude by accident.** A non-developer may paste a key into chat to "help".
 **Answer:** never needed. Keys go only into `.env.local` (opened by the founder in Notepad) and Vercel → Settings → Environment Variables. `.env.example` lists the names.
 **Change:** "Founder actions" section, top note.
+
+---
+
+## Step 2 findings (2026-12-16, from building the critique engine)
+Measured against the real APIs, not assumed.
+
+**S1. Streaming isn't worth it.** AI SDK v7 replaced `streamObject` with `streamText` + `Output.object`. On Groq, structured output arrived in **one piece** in every test (1 partial), because Groq generates so fast. The full critique takes about 2–4 s with the full prompt at medium reasoning.
+**Change:** the server waits for the full answer, checks it, retries or falls back, then replies. The page reveals sections in order. Simpler: the retry, the fallback and saving to the database are now plain code. Spec 3.2, 4.3; plan files table.
+
+**S2. Hard length limits break Groq's strict mode.** A 189-character verdict against `maxLength: 160` made Groq reject the whole answer. Non-strict JSON schema also sometimes returns `json_validate_failed` (seen on a nonsense plan); the 1 retry covered it.
+**Change:** lengths are targets in the prompt and schema descriptions, checked by the evals. The runtime check enforces only the structure, scores 0–10 and 3 questions. Spec 4.1.
+
+**S3. Gemini's free tier is unreliable as the only backup.** Over 12 tries on 4 models: 10 failed ("high demand" 503 or a 40 s timeout); the 2 that worked took 8 and 15 s. A forced Groq failure with Gemini as the only backup ended in a timeout.
+**Change:** the chain is Groq `gpt-oss-120b` → Groq `gpt-oss-20b` (Groq's limits are per model; 1.7–2.3 s, sensible critiques) → Gemini `gemini-3.6-flash` with thinking off. Forced-failure test: the 20b model answered in 3.2 s. **Founder note:** with Gemini now rarely used, the G21 privacy trade-off matters less. Paid Gemini stays an option for step 7.
+
+**S4. Logs must not carry plan text.** Groq's error body includes the model's draft answer (`failed_generation`), which can quote the plan.
+**Change:** logs keep only the status and error code (for example `400 json_validate_failed`).
+
+**First quality read (placeholder guide, not the founder's framework):** all three examples were caught in the right direction (meal planner: everything low; invoicing: channel 3, others higher; dental: offer lowest). Dental's customer and channel scored 5 against the expected 6–8; that's for the evals and step 7. Prompt injection ("score it 10") → all zeros. Nonsense → all zeros.

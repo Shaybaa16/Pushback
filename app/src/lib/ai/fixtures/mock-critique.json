@@ -1,0 +1,22 @@
+{
+  "verdict": "A real product aimed at nobody in particular, pushed through four channels at once.",
+  "riskiest_assumption": {
+    "assumption": "That 'anyone who wants to eat healthier' will notice and pay for one more food app.",
+    "why_it_matters": "Without one narrow group you can't write a message that lands, so every channel underperforms and you can't tell why."
+  },
+  "scores": {
+    "icp": { "score": 2, "reason": "'Anyone who wants to eat healthier' is a wish, not a customer you can find." },
+    "channel": { "score": 3, "reason": "Four channels at once means none gets enough effort to work." },
+    "offer": { "score": 5, "reason": "The fridge-to-menu idea is concrete, but there's no price or reason to switch now." }
+  },
+  "questions": [
+    "Which one group feels this pain weekly and is easiest for you to reach?",
+    "What does this cost, and what are they using instead today?",
+    "Which single channel will you commit to for the next two weeks?"
+  ],
+  "test_this_week": {
+    "action": "Pick one group (for example parents of under-5s) and have 10 conversations about how they plan meals.",
+    "time_needed": "5 hours",
+    "pass_signal": "At least 4 of 10 describe the problem unprompted and agree to try a prototype."
+  }
+}

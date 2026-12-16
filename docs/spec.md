@@ -36,23 +36,25 @@ Pushback is a single web app. The landing page is the tool itself. A founder typ
 - **Footer:** a note that this is a demo with Stripe in test mode, that critiques are in English, and that plans are processed by AI providers (Groq, with Google Gemini as a backup) [G21].
 
 ### 3.2 Critique (`/p/[planId]`)
-Requesting a critique creates the plan and its first version, then sends the visitor to the plan page, where the critique streams in.
+Requesting a critique creates the plan and its first version, then sends the visitor to the plan page, where the critique appears.
 
-Order on screen, matching the order it streams in:
+> **Changed in build step 2 [S1]:** the server waits for the **complete** critique, checks it, retries or falls back, and only then replies. Measured on Groq: the whole critique arrives in about 2–4 seconds, and Groq's structured output arrives in one piece anyway, so there was nothing to stream. The page **reveals** the sections one after another so it still feels live.
+
+Order on screen (revealed in this order):
 1. **Verdict:** one blunt line, large type.
 2. **Riskiest assumption:** the one belief that sinks the plan if it's wrong, plus why.
 3. **Scores:** three cards, each with a 0–10 score, a label (Ideal customer, Channel, Offer) and a one-line reason.
 4. **3 questions you can't answer yet.**
 5. **Your test for this week:** what to do, how long it takes, and the pass/fail signal.
 
-- **Loading state:** a skeleton of the layout with the label "Reading your plan like a skeptical advisor…". Target: the verdict appears in under 3 seconds (measured; see 4.3) [G3].
-- Each section shows only when its text is complete, so no half-written words flicker on screen.
+- **Loading state:** a skeleton of the layout with the label "Reading your plan like a skeptical advisor…". Target: the verdict appears in under 3 seconds (measured; see 4.3) [G3]. *First measurement (step 2): 2.2–3.8 s with Groq at medium reasoning; tuned in the evals (step 3).*
+- Sections are revealed in order with a short delay between them, never half-written.
 - **Under the critique:** the founder's plan, editable in place, and a **Revise and re-score** button.
 - **Free user hint** under the button: "1 free re-score left" before the first re-score, "Next re-score is Pro" after it. On an unchanged example: "Edit it to make it yours, then re-score."
 
 ### 3.3 Re-score view (same page, new version)
 - The founder edits either field and presses **Revise and re-score**. The button is disabled until the text has changed.
-- A new version is saved, and a new critique streams in as in 3.2.
+- A new version is saved, and a new critique appears as in 3.2.
 - Above it sits the **score-change strip**, comparing with the **previous** version: for each score, `old → new` with ▲ green, ▼ red or "=" grey. For example `Ideal customer 3 → 7 ▲`.
 - A version switcher ("v1 · v2 · v3") opens older critiques.
 
@@ -114,6 +116,7 @@ Fields come in this order so the verdict streams first.
 }
 ```
 - Scores are whole numbers from 0 to 10. There are exactly 3 questions.
+- **Lengths are targets, not hard limits [S2]:** they're given to the model in the prompt and schema descriptions and checked in the evals. Groq's strict mode rejects a whole answer when one string runs a few characters over (found in the step 2 spike), so the runtime check enforces only the structure and score range.
 - The server checks every finished response against this schema (Zod). An invalid response gets 1 automatic retry, then the error state.
 
 ### 4.2 Instructions given to the model
@@ -126,9 +129,10 @@ Fields come in this order so the verdict streams first.
 - **Nonsense input:** if the text isn't a plan, the verdict says so and every score is 0 [G4].
 
 ### 4.3 Provider
-- One module with one job: `critique(plan) → stream of partial critique`, built on the Vercel AI SDK so providers can be swapped.
+- One module with one job: `critique(plan) → complete, checked critique`, built on the Vercel AI SDK (v7: `generateText` + `Output.object`) so providers can be swapped [S1].
 - **Primary:** Groq `openai/gpt-oss-120b`, with a low-to-medium reasoning setting (tuned against time to first token in evals) [G3].
-- **Automatic fallback:** if Groq returns a rate-limit or server error, the same request goes to the backup (**Gemini**). If both fail, the capacity message (section 9) shows [G14]. `versions.model` records which model answered.
+- **Automatic fallback chain [G14, S3]:** Groq `gpt-oss-120b` → Groq `gpt-oss-20b` → Gemini `gemini-3.6-flash` (thinking off). A provider error (rate limit, server error, timeout) moves straight to the next model. An answer that fails the schema is retried once on the same model, then the next. If every model fails, the capacity message (section 9) shows. `versions.model` records which model answered.
+- **Why a second Groq model [S3]:** Groq's limits are per model, so it covers the main model's daily limit. Gemini's free tier was overloaded in testing (10 of 12 tries failed with "high demand" or timed out; the 2 that worked took 8 and 15 seconds), so it's only the last resort.
 - **Mock:** `AI_PROVIDER=mock` streams fixed critiques from fixture files, for e2e tests and CI. It never touches the quota [G17].
 - The final model is chosen after the eval suite has run with the founder's framework.
 - **Privacy [G21], decided 2026-12-16:** the founder accepts Gemini's **free tier** as the fallback, even though Google may use free-tier prompts *(verify)*. So the privacy line makes no training claim ("never shared" only), and the footer names the AI providers.
@@ -206,7 +210,7 @@ A free user's "own versions" are versions with `is_example = false` and `status`
 - **Input:** each field 20–500 characters and at least 4 words, checked in the browser and on the server. Text is trimmed and control characters removed.
 - **Rate limits** (hashed IP + user) [G26]: free/anonymous **10 critiques per hour per user and 30 per hour per IP** (examples included; the IP limit is higher because reviewers in one office share an IP). Pro 30 per hour per user. Over the limit → `429` with a friendly message saying when to try again. A normal first visit (3 examples + 1 plan + 1 re-score = 5 critiques) never gets close.
 - **Anonymous sign-in** only when the button is pressed [G20]. Invisible CAPTCHA (Cloudflare Turnstile) is under "test next".
-- **Capacity:** Groq fails → Gemini. Both fail → *"Pushback is at capacity right now, try again in a few minutes"* [G14].
+- **Capacity:** Groq fails → Gemini. Every model in the chain fails → *"Pushback is at capacity right now, try again in a few minutes"* [G14, S3].
 - **Secrets:** only in `.env.local` and Vercel environment variables. The service role key and Stripe secrets are used only on the server.
 - **Prompt injection:** see 4.2.
 
@@ -215,7 +219,7 @@ A free user's "own versions" are versions with `is_example = false` and `status`
 | Situation | What the user sees |
 |---|---|
 | A field is too short, too long or under 4 words | An inline message under the field; the button stays disabled |
-| No first token after 8 seconds | "Still thinking… this one's taking longer." |
+| No answer after 8 seconds (for example, on a fallback model) | "Still thinking… this one's taking longer." |
 | The AI fails, or returns broken JSON twice | "Pushback couldn't finish this critique. Your plan is saved, so try again." + Retry (the version is marked `failed` and doesn't count) |
 | Text that isn't a plan | The verdict says so, and the scores are 0 |
 | Rate limit hit | "You've hit the hourly limit. Try again at HH:MM." |

@@ -36,10 +36,11 @@ Pushback/                  git repo → github.com/Shaybaa16/Pushback (public)
 | `src/app/api/stripe/webhook/route.ts` | Webhook → `is_pro` over time | 6.2 |
 | `src/app/api/stripe/portal/route.ts` | Customer Portal link | 6.2 |
 | `src/components/*` | PlanForm, ExamplePicker, CritiqueView, ScoreCard, ScoreDeltaStrip, VersionSwitcher, PaywallModal, CodeInput, PricingBox, TrendLine, PlanList | 3 |
-| `src/lib/ai/provider.ts` | Groq → Gemini fallback, plus `mock`, chosen by `AI_PROVIDER` [G14, G17] | 4.3 |
-| `src/lib/ai/critique.ts` | Builds the prompt (wraps the founder's text), streams a structured object | 4.2 |
+| `src/lib/ai/provider.ts` | The model chain (Groq 120b → Groq 20b → Gemini), plus `mock`, chosen by `AI_PROVIDER` [G14, G17, S3] | 4.3 |
+| `src/lib/ai/critique.ts` | Runs the model chain: full answer, schema check, 1 retry, fallback [S1, S3] | 4.2, 4.3 |
 | `src/lib/ai/schema.ts` | Zod schema, the single definition of the critique | 4.1 |
-| `src/lib/ai/scoring-guide.md` | The scoring guide, versioned. **Placeholder** until the founder's framework arrives | 4.2 |
+| `src/lib/ai/scoring-guide.ts` | The scoring guide, versioned. **Placeholder** until the founder's framework arrives. A `.ts` string, not `.md`, so it's bundled on Vercel without file reads | 4.2 |
+| `src/lib/ai/prompt.ts` | The system prompt + the wrapped founder text | 4.2 |
 | `src/lib/ai/fixtures/*.json` | Mock critiques for e2e [G17] | 4.3 |
 | `src/lib/limits.ts` | The free rules from spec 6.1 + rate limits, as pure functions | 6.1, 9 |
 | `src/lib/input.ts` | Input checks (length, word count, cleaning), shared by the browser and the server | 9 |
@@ -54,7 +55,7 @@ Pushback/                  git repo → github.com/Shaybaa16/Pushback (public)
 | `tests/e2e/*.spec.ts` | Core loop, paywall, examples-don't-paywall (mock provider) | 12 |
 | `.env.example` | Variable names only, no values | — |
 
-**Stack:** Next.js (App Router) + TypeScript, Tailwind + shadcn/ui, the Vercel AI SDK (`streamObject`, Groq + Google providers), Supabase (`@supabase/ssr`), Stripe, PostHog, Zod, Vitest, Playwright. Supabase is in **Frankfurt (`eu-central-1`)**, so Vercel functions run in **`fra1`** (`app/vercel.json`) [P9].
+**Stack:** Next.js 16 (App Router) + TypeScript, Tailwind + shadcn/ui, the Vercel AI SDK v7 (`generateText` + `Output.object`, Groq + Google providers) [S1], Supabase (`@supabase/ssr`), Stripe, PostHog, Zod, Vitest, Playwright. Supabase is in **Frankfurt (`eu-central-1`)**, so Vercel functions run in **`fra1`** (`app/vercel.json`) [P9].
 
 **Deploys [G11]:** Vercel deploys every push to `main` to production. **The founder's acceptance of this plan counts as the OK for production deploys during the build** (the URL has no real users yet). One more explicit OK is needed before the submission deploy (step 16). *(Confirmed by the founder 2026-12-16.)*
 
@@ -85,8 +86,8 @@ Schedule re-planned from Thu 17 morning [G22].
 ### Thu 17: the core loop live, plus quality
 1. **Scaffold + live URL.** `create-next-app` in `app/` (TypeScript, Tailwind, ESLint, `src/`), shadcn/ui, Vitest, Playwright. `.gitignore` with `.env*` **before the first commit**. `.env.example`. `git init`, first commit, push, Vercel project (root `app`, region `fra1`).
    *Proof:* build + lint pass. The production URL shows the placeholder page.
-2. **Critique engine, no UI.** `schema.ts`, `input.ts`, `provider.ts` (Groq, Gemini, mock), `critique.ts`, the placeholder `scoring-guide.md`, and `/api/critique` without a database.
-   *Proof:* unit tests for the schema and input. `curl` streams a real critique that passes the schema. **Check:** streaming with a strict schema works on Groq + gpt-oss through the AI SDK; if not, use JSON mode + Zod [G15]. Measure time to first token at each reasoning setting [G3]. Force a Groq error → Gemini answers [G14].
+2. **Critique engine, no UI.** `schema.ts`, `input.ts`, `provider.ts` (Groq, Gemini, mock), `critique.ts`, the placeholder `scoring-guide.ts`, and `/api/critique` without a database.
+   *Done 2026-12-16; see "Step 2 findings" in grill-notes (S1–S4).* *Proof:* unit tests for the schema and input. `curl` returns a real critique that passes the schema. **Check:** streaming with a strict schema works on Groq + gpt-oss through the AI SDK; if not, use JSON mode + Zod [G15]. Measure time to first token at each reasoning setting [G3]. Force a Groq error → Gemini answers [G14].
 3. **Evals.** `evals/cases.json` from `docs/evals.md`, `npm run eval` (shape + score ranges + judge + consistency + re-score direction + time to first token).
    *Proof:* a report in `evals/results/`. **The founder reads this first report.** The founder leads quality from here.
 4. **Landing page + critique view.** PlanForm, ExamplePicker, CritiqueView, ScoreCard, streaming render (each section shows only when complete), loading/slow/error states.
@@ -125,7 +126,8 @@ Schedule re-planned from Thu 17 morning [G22].
 | Free model too weak | Generic critiques, which defeats the product | Evals in step 3, model choice in step 7. Paid model if needed (the founder decides) |
 | Supabase's built-in email won't send to reviewers [G5] | The money path breaks during review | A custom SMTP sender before step 9 (founder), and Google sign-in as a second route |
 | The founder's framework is late | Step 7 slips | Step 8 moves ahead. The swap is one file + an eval run |
-| Strict-schema streaming not supported [G15] | Step 2 takes longer | JSON mode + Zod check + 1 retry |
+| Strict-schema streaming not supported [G15] | **Happened** (S1, S2) | Full answers, non-strict JSON schema + Zod check + 1 retry |
+| Gemini free tier overloaded [S3] | The last fallback often fails | A second Groq model before Gemini; paid Gemini is an option in step 7 |
 | Reasoning delay before the first token [G3] | The verdict misses the 3-second target | Tune the reasoning setting. Quality wins over speed (the founder's rule) |
 | Groq daily limit [G14] | The app breaks while reviewers try it | Automatic Gemini fallback, then the capacity message |
 | Previews are protected [G10] | Stripe can't reach the webhook on previews | Test locally with the CLI and on production |
