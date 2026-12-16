@@ -86,3 +86,23 @@ describe("prompt", () => {
     expect(p).toContain("[tag removed]");
   });
 });
+
+describe("missing API key", () => {
+  it("counts as a provider problem, so the chain moves on without retrying", async () => {
+    const { LoadAPIKeyError } = await import("ai");
+    let calls = 0;
+    const noKey: ModelEntry = {
+      id: "no-key",
+      model: new MockLanguageModelV4({
+        doGenerate: async () => {
+          calls++;
+          throw new LoadAPIKeyError({ message: "missing key" });
+        },
+      }),
+    };
+    const r = await critique(plan, [noKey, mockEntry()]);
+    expect(r.model).toBe("mock");
+    expect(calls).toBe(1);
+    await expect(critique(plan, [noKey])).rejects.toMatchObject({ kind: "capacity" });
+  });
+});

@@ -1,4 +1,4 @@
-import { APICallError, generateText, Output } from "ai";
+import { APICallError, generateText, LoadAPIKeyError, Output } from "ai";
 import type { PlanInput } from "@/lib/input";
 import { buildSystemPrompt, buildUserPrompt } from "./prompt";
 import { getModelChain, type ModelEntry } from "./provider";
@@ -80,6 +80,8 @@ function isProviderError(error: unknown): boolean {
     const body = error.responseBody ?? "";
     return !(error.statusCode === 400 && /json_validate_failed|schema/i.test(body));
   }
+  // A missing key is a setup problem with this provider: skip it, don't retry it.
+  if (LoadAPIKeyError.isInstance(error)) return true;
   return error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
 }
 
