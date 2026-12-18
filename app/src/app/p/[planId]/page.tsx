@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CritiqueSkeleton } from "@/components/critique-states";
@@ -29,6 +30,8 @@ export default function PlanPage({ params }: PageProps<"/p/[planId]">) {
 }
 
 async function Plan({ params }: { params: PageProps<"/p/[planId]">["params"] }) {
+  // Everything below is per request (cookies, the clock inside Supabase Auth): keep it out of the static shell.
+  await io();
   const { planId } = await params;
   const plan = await loadPlan(planId);
   if (!plan || plan.versions.length === 0) notFound();

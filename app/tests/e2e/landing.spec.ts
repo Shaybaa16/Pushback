@@ -1,6 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-// Runs against AI_PROVIDER=mock (playwright.config.ts): no network, no quota.
+// Runs against AI_PROVIDER=mock (playwright.config.ts): no AI quota. Uses the real Supabase
+// project: each submitting test makes one anonymous user (test data, cleared in plan step 15).
+
+const OFFER = "What are you selling, and to whom?";
+const CHANNEL = "How will you get your first 10 customers?";
+
+// Next 16 keeps the previous page mounted but hidden after a navigation, so match visible fields only.
+const field = (page: Page, label: string) => page.getByLabel(label).filter({ visible: true });
 
 test("landing page shows the headline and the form", async ({ page }) => {
   await page.goto("/");
@@ -8,16 +15,26 @@ test("landing page shows the headline and the form", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Pressure-test my plan" })).toBeDisabled();
 });
 
-test("example → submit → the verdict shows first → all 5 parts show", async ({ page }) => {
+test("a short field shows an inline message and keeps the button disabled", async ({ page }) => {
+  await page.goto("/");
+  const offer = field(page, OFFER);
+  await offer.fill("An app");
+  await offer.blur();
+  await expect(page.getByText("A bit more, please: at least 20 characters.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pressure-test my plan" })).toBeDisabled();
+});
+
+test("example → submit → plan page shows all 5 parts, and a refresh keeps them", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try an example" }).click();
   await page.getByRole("button", { name: "An AI meal planner" }).click();
 
   // Picking an example fills the form but never submits it (spec 3.1).
-  await expect(page.getByLabel("What are you selling, and to whom?")).toHaveValue(/meal-planning app/);
+  await expect(field(page, OFFER)).toHaveValue(/meal-planning app/);
   await expect(page.getByTestId("verdict")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Pressure-test my plan" }).click();
+  await page.waitForURL(/\/p\/[0-9a-f-]{36}$/);
 
   await expect(page.getByTestId("verdict")).toBeVisible();
   for (const id of ["riskiest-assumption", "scores", "questions", "test-this-week"]) {
@@ -29,30 +46,37 @@ test("example → submit → the verdict shows first → all 5 parts show", asyn
   // Unchanged example: re-score stays disabled and the hint says to edit it.
   await expect(page.getByRole("button", { name: "Revise and re-score" })).toBeDisabled();
   await expect(page.getByText("Edit it to make it yours, then re-score.")).toBeVisible();
-});
 
-test("a short field shows an inline message and keeps the button disabled", async ({ page }) => {
-  await page.goto("/");
-  const offer = page.getByLabel("What are you selling, and to whom?");
-  await offer.fill("An app");
-  await offer.blur();
-  await expect(page.getByText("A bit more, please: at least 20 characters.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pressure-test my plan" })).toBeDisabled();
-});
-
-test("a typed plan gets a critique, and editing it enables re-score", async ({ page }) => {
-  await page.goto("/");
-  await page
-    .getByLabel("What are you selling, and to whom?")
-    .fill("A booking tool for independent dog groomers in Manchester, $20 a month.");
-  await page
-    .getByLabel("How will you get your first 10 customers?")
-    .fill("Walk into the 30 grooming salons nearest me and offer a free month.");
-  await page.getByRole("button", { name: "Pressure-test my plan" }).click();
+  // Saved in Supabase: a refresh keeps the critique (plan step 5 proof).
+  await page.reload();
   await expect(page.getByTestId("test-this-week")).toBeVisible();
+  await expect(field(page, OFFER)).toHaveValue(/meal-planning app/);
+});
+
+test("a typed plan → critique → edit → re-score saves a new version", async ({ page }) => {
+  await page.goto("/");
+  await field(page, OFFER).fill("A booking tool for independent dog groomers in Manchester, $20 a month.");
+  await field(page, CHANNEL).fill("Walk into the 30 grooming salons nearest me and offer a free month.");
+  await page.getByRole("button", { name: "Pressure-test my plan" }).click();
+  await page.waitForURL(/\/p\//);
+  await expect(page.getByTestId("test-this-week")).toBeVisible();
+  await expect(page.getByText("1 free re-score left.")).toBeVisible();
 
   const rescore = page.getByRole("button", { name: "Revise and re-score" });
   await expect(rescore).toBeDisabled();
-  await page.getByLabel("How will you get your first 10 customers?").fill("Walk into the 30 grooming salons nearest me and offer a free month, then ask for referrals.");
+  const revised = "Walk into the 30 grooming salons nearest me, offer a free month, then ask each for two referrals.";
+  await field(page, CHANNEL).fill(revised);
   await expect(rescore).toBeEnabled();
+  await rescore.click();
+
+  await expect(page.getByText("Next re-score is Pro.")).toBeVisible();
+  await expect(page.getByTestId("test-this-week")).toBeVisible();
+  await page.reload();
+  await expect(field(page, CHANNEL)).toHaveValue(revised);
+});
+
+test("someone else's or a made-up plan link shows the 404 page", async ({ page }) => {
+  await page.goto("/p/00000000-0000-4000-8000-000000000000");
+  await expect(page.getByRole("heading", { name: "This page doesn't exist." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Pressure-test a plan" })).toBeVisible();
 });
