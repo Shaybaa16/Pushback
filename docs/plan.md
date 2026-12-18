@@ -99,8 +99,10 @@ Schedule re-planned from Thu 17 morning [G22].
    *Built 2026-12-18, waiting on the founder to run the migration.* Notes: Next 16 calls middleware "proxy" (`src/proxy.ts` refreshes the session cookie). The plan page streams the plan behind a `<Suspense>` skeleton (Next 16 requires cookie reads inside Suspense or a blocking route). The RLS test is `npm run check:rls` (real project; makes 2 anonymous users and deletes them). A version stuck in `pending` for 60 s (closed tab) shows Retry. The migration grants table access explicitly, because newer Supabase projects don't expose new tables to the API by default.
 6. **Re-score + score-change strip + version switcher.** `scores.ts`.
    *Proof:* unit tests for deltas and trends. Playwright (mock): v1 → edit → v2 shows the right strip.
+   *Done 2026-12-18.* The strip compares each finished critique with the one before it; the switcher lists finished critiques only (failed tries are skipped).
 7. **The founder's framework → scoring guide.** Swap the placeholder, re-run the evals, compare with step 3, choose the model (Groq / Gemini / paid). *Waits on the framework; if it's late, do step 8 first.*
    *Proof:* the eval suite passes and **the founder signs the report off**.
+   *2026-12-18:* framework received and approved as guide `framework-1` (own words, credited to *The $100 Startup*; raw notes kept outside the repo). Founder decisions: Groq reasoning **low**; speed target **3–8 s** to the full critique. First run with it: FAIL, but better on every check (scores 7/10 vs 5/10, catch 5/10 vs 4/10, median 1.9 s): `evals/results/2026-12-18-gpt-oss-120b-low-framework-1.md`.
 8. **Free rules + paywall.** `limits.ts` (spec 6.1 rules 1–7), `402` from the API, PaywallModal (with the account and pay steps stubbed), the draft saved to `plans.draft_*`.
    *Proof:* one unit test per rule. Playwright: all 3 examples → no paywall [G1]. 2nd re-score → paywall, and the draft survives a refresh.
 

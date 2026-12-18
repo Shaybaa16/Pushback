@@ -11,7 +11,15 @@ import { requestCritique, type CritiqueFailure } from "@/lib/api-client";
 import type { FieldError, PlanInput } from "@/lib/input";
 import { FREE_RESCORES } from "@/lib/limits";
 import type { PlanWithVersions } from "@/lib/plans";
+import { scoreChanges, type ScoreSet } from "@/lib/scores";
+import type { Critique } from "@/lib/ai/schema";
+import { ScoreDeltaStrip } from "@/components/score-delta-strip";
+import { VersionSwitcher } from "@/components/version-switcher";
 import Link from "next/link";
+
+function scoresOf(c: Critique): ScoreSet {
+  return { icp: c.scores.icp.score, channel: c.scores.channel.score, offer: c.scores.offer.score };
+}
 
 const PENDING_POLL_MS = 2_000;
 /** A version still `pending` after this long was cut off (for example a closed tab); offer a retry. */
@@ -24,6 +32,8 @@ export function PlanView({ plan }: { plan: PlanWithVersions }) {
   const [error, setError] = useState<CritiqueFailure | null>(null);
   const [serverErrors, setServerErrors] = useState<Partial<Record<keyof PlanInput, FieldError>>>({});
   const [stale, setStale] = useState(false);
+  /** An older critique picked in the version switcher; null = the latest. */
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
   const latest = plan.versions.at(-1);
@@ -53,6 +63,7 @@ export function PlanView({ plan }: { plan: PlanWithVersions }) {
   function submit(text: PlanInput) {
     setServerErrors({});
     setError(null);
+    setSelectedId(null);
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     startTransition(async () => {
       const outcome = await requestCritique(text, plan.id);
@@ -77,13 +88,29 @@ export function PlanView({ plan }: { plan: PlanWithVersions }) {
       ? `${rescoresLeft} free re-score${rescoresLeft === 1 ? "" : "s"} left.`
       : "Next re-score is Pro.";
 
+  // Finished critiques, oldest first: the switcher lists them, the strip compares neighbours (spec 3.3).
+  const done = plan.versions.filter((v) => v.status === "done" && v.critique);
+  const picked = done.find((v) => v.id === selectedId);
+  const shown = picked ?? (latest?.status === "done" ? latest : undefined);
+  const before = shown ? done[done.findIndex((v) => v.id === shown.id) - 1] : undefined;
+  const changes =
+    shown?.critique && before?.critique ? scoreChanges(scoresOf(before.critique), scoresOf(shown.critique)) : null;
+
   let top: React.ReactNode;
   if (isPending || waiting) {
     top = <CritiqueSkeleton />;
   } else if (error && error.kind !== "not_found") {
     top = <CritiqueErrorView error={error} onRetry={() => submit(latestText)} />;
-  } else if (latest?.status === "done" && latest.critique) {
-    top = <CritiqueView key={latest.id} critique={latest.critique} />;
+  } else if (shown?.critique) {
+    top = (
+      <div className="flex flex-col gap-8">
+        {done.length > 1 ? (
+          <VersionSwitcher versions={done} selected={shown.id} onSelect={(id) => setSelectedId(id)} />
+        ) : null}
+        {changes && before ? <ScoreDeltaStrip changes={changes} fromN={before.n} /> : null}
+        <CritiqueView key={shown.id} critique={shown.critique} />
+      </div>
+    );
   } else {
     // Failed, or pending for too long.
     top = <CritiqueErrorView error={{ kind: "failed" }} onRetry={() => submit(latestText)} />;

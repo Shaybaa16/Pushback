@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import { EXAMPLES } from "@/content/examples";
 import { critique, CritiqueError, type CritiqueResult } from "@/lib/ai/critique";
-import { GROQ_MODEL, getJudgeChain, getModelChain } from "@/lib/ai/provider";
+import { GROQ_MODEL, getJudgeChain, getModelChain, REASONING_EFFORT } from "@/lib/ai/provider";
 import { LENGTH_TARGETS, type Critique } from "@/lib/ai/schema";
 import { GUIDE_VERSION } from "@/lib/ai/scoring-guide";
 import { validatePlan, type PlanInput } from "@/lib/input";
@@ -33,7 +33,7 @@ const only = process.env.EVAL_ONLY?.split(",").map((s) => s.trim());
 const selected = only ? cases.filter((c) => only.some((o) => c.id === o || c.pairOf === o)) : cases;
 const CONSISTENCY_CASE = "E1";
 const CONSISTENCY_RUNS = 3;
-const effort = process.env.GROQ_REASONING_EFFORT ?? "medium";
+const effort = REASONING_EFFORT;
 /**
  * Groq's free tier allows 8,000 tokens a minute per model (about 3 critiques). The runner
  * paces itself and waits out a limit once instead of failing the case (step 3 finding S5).
@@ -229,7 +229,7 @@ function writeReport(rows: Row[], started: Date) {
   const L: string[] = [];
   L.push(`# Eval report: ${started.toISOString().slice(0, 16).replace("T", " ")} UTC`, "");
   L.push(`- **Writer chain:** ${getModelChain().map((e) => e.id).join(" → ")} · **answered by:** ${models.join(", ")}`);
-  L.push(`- **Groq reasoning:** ${effort} · **scoring guide:** \`${GUIDE_VERSION}\` (placeholder until the founder's framework)`);
+  L.push(`- **Groq reasoning:** ${effort} · **scoring guide:** \`${GUIDE_VERSION}\`${GUIDE_VERSION.startsWith("placeholder") ? " (placeholder until the founder's framework)" : " (from the founder's framework)"}`);
   L.push(`- **Judge:** ${judges.join(", ")} (never the writer's own model)`);
   L.push(`- **Cases:** ${full ? "full suite" : `subset ${only!.join(",")}`}`, "");
   L.push(`## Result: ${full ? (suitePass ? "PASS ✅" : "FAIL ❌") : "subset run (no suite verdict)"}`, "");
@@ -239,7 +239,7 @@ function writeReport(rows: Row[], started: Date) {
   L.push(`| Must catch | ${catchPass}/${g.length} | at least 8 of 10; a case passes with ≥ ⅔ of its points |`);
   L.push(`| Consistency (E1 ×${CONSISTENCY_RUNS}) | ${ok(consOk)} | ${consLine}; max spread 2 |`);
   L.push(`| Re-score direction (E9) | ${ok(dirOk)} | ${dirLine}; all must go up |`);
-  L.push(`| Speed (recorded) | median ${pct(50)} ms · p90 ${pct(90)} ms · max ${times.at(-1)} ms | target: verdict under 3 s |`);
+  L.push(`| Speed (recorded) | median ${pct(50)} ms · p90 ${pct(90)} ms · max ${times.at(-1)} ms | target: 3–8 s to the full critique (founder, 2026-12-18) |`);
   L.push("");
   L.push("## Cases", "", "| Case | Scores (icp/channel/offer) | Expected | Scores | Catch | Over length | Time | Model |", "|---|---|---|---|---|---|---|---|");
   for (const r of rows) {

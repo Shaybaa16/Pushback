@@ -47,7 +47,7 @@ Order on screen (revealed in this order):
 4. **3 questions you can't answer yet.**
 5. **Your test for this week:** what to do, how long it takes, and the pass/fail signal.
 
-- **Loading state:** a skeleton of the layout with the label "Reading your plan like a skeptical advisor…". Target: the verdict appears in under 3 seconds (measured; see 4.3) [G3]. *First measurement (step 2): 2.2–3.8 s with Groq at medium reasoning; tuned in the evals (step 3).*
+- **Loading state:** a skeleton of the layout with the label "Reading your plan like a skeptical advisor…". Target: the verdict appears in under 3 seconds (measured; see 4.3) [G3]. *First measurement (step 2): 2.2–3.8 s with Groq at medium reasoning; tuned in the evals (step 3).* **Changed by the founder 2026-12-18: 3–8 seconds to the full critique is fine. Groq reasoning is set to low.**
 - Sections are revealed in order with a short delay between them, never half-written.
 - **Under the critique:** the founder's plan, editable in place, and a **Revise and re-score** button.
 - **Free user hint** under the button: "1 free re-score left" before the first re-score, "Next re-score is Pro" after it. On an unchanged example: "Edit it to make it yours, then re-score."

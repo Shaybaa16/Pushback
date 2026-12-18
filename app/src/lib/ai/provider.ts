@@ -24,6 +24,8 @@ export const GROQ_MODEL = process.env.GROQ_MODEL ?? "openai/gpt-oss-120b";
 export const GROQ_BACKUP_MODEL = process.env.GROQ_BACKUP_MODEL ?? "openai/gpt-oss-20b";
 /** Fastest answer in the step 2 spike (thinking off). Gemini's free tier was often overloaded. */
 export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
+/** Low: same quality as medium in the step 3 evals, about half the time (S6b). Founder decision 2026-12-18. */
+export const REASONING_EFFORT = (process.env.GROQ_REASONING_EFFORT ?? "low") as "low" | "medium" | "high";
 
 function groqEntry(modelId: string = GROQ_MODEL): ModelEntry {
   return {
@@ -32,7 +34,7 @@ function groqEntry(modelId: string = GROQ_MODEL): ModelEntry {
     timeoutMs: 30_000,
     providerOptions: {
       groq: {
-        reasoningEffort: (process.env.GROQ_REASONING_EFFORT ?? "medium") as "low" | "medium" | "high",
+        reasoningEffort: REASONING_EFFORT,
         // Strict mode rejects a whole answer over one long string; Zod checks the result instead.
         strictJsonSchema: false,
       },

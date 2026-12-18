@@ -71,8 +71,28 @@ test("a typed plan → critique → edit → re-score saves a new version", asyn
 
   await expect(page.getByText("Next re-score is Pro.")).toBeVisible();
   await expect(page.getByTestId("test-this-week")).toBeVisible();
+
+  // Step 6: the strip compares v2 with v1. The mock gives the same scores each time: 2 → 2, 3 → 3, 5 → 5.
+  const strip = page.getByTestId("score-delta-strip");
+  await expect(strip).toBeVisible();
+  await expect(strip.getByRole("heading")).toHaveText("Change since v1");
+  await expect(page.getByTestId("delta-icp")).toContainText("2 → 2");
+  await expect(page.getByTestId("delta-offer")).toContainText("5 → 5");
+  for (const k of ["icp", "channel", "offer"]) {
+    await expect(page.getByTestId(`delta-${k}`)).toHaveAttribute("data-direction", "same");
+  }
+
+  // The version switcher opens v1, which has nothing before it, so no strip.
+  const versions = page.getByRole("navigation", { name: "Versions of this plan" });
+  await expect(versions.getByRole("button", { name: "v2" })).toHaveAttribute("aria-current", "true");
+  await versions.getByRole("button", { name: "v1" }).click();
+  await expect(versions.getByRole("button", { name: "v1" })).toHaveAttribute("aria-current", "true");
+  await expect(strip).toHaveCount(0);
+  await expect(page.getByTestId("verdict")).toBeVisible();
+
   await page.reload();
   await expect(field(page, CHANNEL)).toHaveValue(revised);
+  await expect(page.getByTestId("score-delta-strip")).toBeVisible();
 });
 
 test("someone else's or a made-up plan link shows the 404 page", async ({ page }) => {
