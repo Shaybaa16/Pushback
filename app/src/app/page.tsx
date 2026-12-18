@@ -1,4 +1,5 @@
 import {
+  ArrowDown,
   ArrowRight,
   Check,
   ChevronDown,
@@ -10,6 +11,7 @@ import {
   RefreshCw,
   Swords,
   TriangleAlert,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { PushbackTool } from "@/components/pushback-tool";
@@ -29,6 +31,18 @@ const FEATURES = [
   { icon: FlaskConical, title: "A test for this week", body: "One concrete action, the time it takes, and what counts as a pass." },
   { icon: GitCompareArrows, title: "Re-score and compare", body: "Fix what it found, re-score, and see exactly which scores moved." },
   { icon: Lock, title: "Private by default", body: "Only you can read your plans. Plan text never goes to analytics." },
+];
+
+const PROBLEM = [
+  "Friends say it sounds great.",
+  "AI assistants agree with whatever you write.",
+  "You find out the plan was wrong months later, when nobody buys.",
+];
+
+const FIX = [
+  "A blunt verdict on whether the plan holds up.",
+  "Your riskiest assumption, and three scores with reasons.",
+  "One test to run this week, with a clear pass signal.",
 ];
 
 const STEPS = [
@@ -95,42 +109,79 @@ export default function Home() {
       <SiteHeader />
 
       <main className="flex flex-1 flex-col">
-        {/* Hero: the pitch on the left, the working tool on the right. */}
+        {/* First screen: the problem and the fix. The tool sits right below it (#try). */}
         <section className="relative overflow-hidden border-b">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,oklch(1_0_0/0.045)_1px,transparent_1px),linear-gradient(to_bottom,oklch(1_0_0/0.045)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)] bg-[size:44px_44px]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,oklch(1_0_0/0.04)_1px,transparent_1px),linear-gradient(to_bottom,oklch(1_0_0/0.04)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_70%)] bg-[size:44px_44px]"
           />
-          <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-5 pt-14 pb-20 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16 lg:pt-20 lg:pb-28">
-            <div className="flex flex-col gap-6">
+          <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-6xl flex-col justify-center gap-9 px-5 py-12 sm:px-8 lg:py-14">
+            <div className="flex max-w-3xl flex-col gap-5">
               <p className="flex w-fit items-center gap-2 rounded-full border bg-card/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur">
                 <span className="size-1.5 rounded-full bg-primary" aria-hidden />
                 For pre-revenue founders
               </p>
-              <h1 className="text-[2.6rem] leading-[1.02] font-bold tracking-[-0.03em] text-balance sm:text-6xl lg:text-[3.4rem] xl:text-[3.6rem]">
+              <h1 className="text-[2.6rem] leading-[1.02] font-bold tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.25rem]">
                 Your <span className="whitespace-nowrap">go-to-market</span> plan,{" "}
-                <span className="whitespace-nowrap text-primary">
-                  pressure-tested.
-                </span>
+                <span className="whitespace-nowrap text-primary">pressure-tested.</span>
               </h1>
-              <p className="max-w-lg text-lg leading-relaxed text-muted-foreground sm:text-xl">
-                Write it in two sentences. Get the pushback a sharp advisor would give you, not the agreeable advice AI
-                usually gives.
+              <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+                Most early products don&apos;t fail because they&apos;re bad. They fail because nobody finds them, or the
+                people who do won&apos;t pay. Pushback catches that before you spend months building.
               </p>
-              <ul className="flex flex-col gap-2.5 text-[15px]">
-                {["Free to try, no sign-up", "A full critique in seconds", "Private: only you can read your plans"].map((t) => (
-                  <li key={t} className="flex items-center gap-2.5">
-                    <span className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Check className="size-3.5" strokeWidth={3} aria-hidden />
-                    </span>
-                    {t}
-                  </li>
-                ))}
-              </ul>
             </div>
-            <div id="try" className="scroll-mt-24">
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <ProblemFixCard
+                label="The problem"
+                title="Everyone agrees with you."
+                items={PROBLEM}
+                tone="problem"
+              />
+              <ProblemFixCard
+                label="What Pushback does"
+                title="It disagrees, with reasons."
+                items={FIX}
+                tone="fix"
+              />
+            </div>
+
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <Link href="#try" className={buttonVariants({ size: "lg", className: "h-12 gap-2 px-6 text-base" })}>
+                Pressure-test my plan
+                <ArrowDown aria-hidden />
+              </Link>
+              <Link
+                href="#sample"
+                className={buttonVariants({ variant: "outline", size: "lg", className: "h-12 border-foreground/20 px-6 text-base" })}
+              >
+                See a sample critique
+              </Link>
+              <p className="text-sm text-muted-foreground sm:ml-2">Free to try · No sign-up · Private</p>
+            </div>
+          </div>
+        </section>
+
+        {/* The tool */}
+        <section id="try" className="scroll-mt-16 border-b bg-card/30">
+          <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-10 px-5 py-20 sm:px-8 lg:py-24">
+            <SectionHeading
+              eyebrow="Try it now"
+              title="Write your plan in two sentences."
+              body="Or start from an example. A full critique takes about 10 seconds, and examples are always free."
+              center
+            />
+            <div className="w-full max-w-2xl">
               <PushbackTool />
             </div>
+            <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+              {["Free to try, no sign-up", "A full critique in seconds", "Private: only you can read your plans"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="size-4 text-primary" strokeWidth={2.5} aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -156,7 +207,7 @@ export default function Home() {
         </section>
 
         {/* Sample, framed as the product */}
-        <section className="border-y bg-card/50">
+        <section id="sample" className="scroll-mt-16 border-y bg-card/50">
           <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <SectionHeading
               eyebrow="See it in action"
@@ -263,6 +314,47 @@ export default function Home() {
       </main>
 
       <SiteFooter />
+    </div>
+  );
+}
+
+function ProblemFixCard({
+  label,
+  title,
+  items,
+  tone,
+}: {
+  label: string;
+  title: string;
+  items: string[];
+  tone: "problem" | "fix";
+}) {
+  const Mark = tone === "problem" ? X : Check;
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-4 rounded-2xl border p-6 sm:p-7",
+        tone === "fix" ? "border-primary/30 bg-accent-soft/40" : "bg-card/70",
+      )}
+    >
+      <div className="flex flex-col gap-1">
+        <p className={cn("text-xs font-semibold tracking-wider uppercase", tone === "fix" ? "text-primary" : "text-muted-foreground")}>
+          {label}
+        </p>
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+      </div>
+      <ul className="flex flex-col gap-2.5 text-[15px] leading-relaxed">
+        {items.map((item) => (
+          <li key={item} className="flex gap-3">
+            <Mark
+              className={cn("mt-1 size-4 shrink-0", tone === "fix" ? "text-primary" : "text-muted-foreground")}
+              strokeWidth={2.5}
+              aria-hidden
+            />
+            <span className={tone === "fix" ? "text-foreground" : "text-muted-foreground"}>{item}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

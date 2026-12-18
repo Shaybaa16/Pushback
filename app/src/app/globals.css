@@ -53,26 +53,26 @@
 /* Site theme (2026-12-18 revamp): a warm near-black page, lifted cards, one red-orange accent. */
 :root {
   --background: oklch(0.145 0.006 50);
-  --foreground: oklch(0.955 0.006 75);
+  --foreground: oklch(0.93 0.014 80);
   --card: oklch(0.185 0.007 50);
-  --card-foreground: oklch(0.955 0.006 75);
+  --card-foreground: oklch(0.93 0.014 80);
   --popover: oklch(0.2 0.008 50);
-  --popover-foreground: oklch(0.955 0.006 75);
+  --popover-foreground: oklch(0.93 0.014 80);
   /* Pushback's one accent (spec 11), brightened for a dark page; dark text on it for contrast. */
-  --primary: oklch(0.68 0.18 42);
+  --primary: oklch(0.71 0.165 47);
   --primary-foreground: oklch(0.16 0.012 40);
   --accent-soft: oklch(0.25 0.045 40);
-  --accent-strong: oklch(0.8 0.13 50);
+  --accent-strong: oklch(0.82 0.11 60);
   --secondary: oklch(0.23 0.007 50);
-  --secondary-foreground: oklch(0.955 0.006 75);
+  --secondary-foreground: oklch(0.93 0.014 80);
   --muted: oklch(0.22 0.007 50);
-  --muted-foreground: oklch(0.7 0.012 65);
+  --muted-foreground: oklch(0.71 0.018 70);
   --accent: oklch(0.25 0.008 50);
-  --accent-foreground: oklch(0.955 0.006 75);
+  --accent-foreground: oklch(0.93 0.014 80);
   --destructive: oklch(0.7 0.19 25);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.68 0.18 42);
+  --ring: oklch(0.71 0.165 47);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -81,12 +81,12 @@
   --radius: 0.625rem;
   --sidebar: oklch(0.185 0.007 50);
   --sidebar-foreground: oklch(0.955 0.006 75);
-  --sidebar-primary: oklch(0.68 0.18 42);
+  --sidebar-primary: oklch(0.71 0.165 47);
   --sidebar-primary-foreground: oklch(0.16 0.012 40);
   --sidebar-accent: oklch(0.25 0.008 50);
   --sidebar-accent-foreground: oklch(0.955 0.006 75);
   --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.68 0.18 42);
+  --sidebar-ring: oklch(0.71 0.165 47);
   color-scheme: dark;
 }
 
