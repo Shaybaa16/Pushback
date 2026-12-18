@@ -56,3 +56,43 @@ export function checkFreeRules(input: FreeRuleInput): FreeRuleResult {
 export function freeRescoresLeft(ownVersionsOnPlan: number): number {
   return Math.max(0, FREE_OWN_VERSIONS - Math.max(ownVersionsOnPlan, 1));
 }
+
+// ---------------------------------------------------------------------------
+// Rate limits (spec 9, G26). Examples count too. Pure: the caller passes the
+// times of this user's and this IP's critiques in the last hour.
+// ---------------------------------------------------------------------------
+
+export const RATE_WINDOW_MS = 60 * 60 * 1000;
+export const RATE_FREE_PER_USER = 10;
+export const RATE_PRO_PER_USER = 30;
+export const RATE_PER_IP = 30;
+
+export type RateInput = {
+  isPro: boolean;
+  /** Start times (ms) of this user's critiques in the window. */
+  userTimes: number[];
+  /** Start times (ms) of this IP's critiques in the window; null when the IP is unknown. */
+  ipTimes: number[] | null;
+  now: number;
+};
+
+export type RateResult = { allowed: true } | { allowed: false; retryAt: Date; scope: "user" | "ip" };
+
+/** When the oldest request that keeps the count at the limit leaves the window. */
+function retryAfter(times: number[], limit: number, now: number): Date {
+  const inWindow = times.filter((t) => now - t < RATE_WINDOW_MS).sort((a, b) => a - b);
+  const freeing = inWindow[inWindow.length - limit] ?? now;
+  return new Date(freeing + RATE_WINDOW_MS);
+}
+
+export function checkRateLimit({ isPro, userTimes, ipTimes, now }: RateInput): RateResult {
+  const userLimit = isPro ? RATE_PRO_PER_USER : RATE_FREE_PER_USER;
+  const recent = (times: number[]) => times.filter((t) => now - t < RATE_WINDOW_MS).length;
+  if (recent(userTimes) >= userLimit) {
+    return { allowed: false, retryAt: retryAfter(userTimes, userLimit, now), scope: "user" };
+  }
+  if (ipTimes && recent(ipTimes) >= RATE_PER_IP) {
+    return { allowed: false, retryAt: retryAfter(ipTimes, RATE_PER_IP, now), scope: "ip" };
+  }
+  return { allowed: true };
+}

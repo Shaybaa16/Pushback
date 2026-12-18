@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeaderNav } from "@/components/header-nav";
 
 export function SiteHeader() {
   return (
@@ -10,6 +11,7 @@ export function SiteHeader() {
         <Link href="/#pricing" className="text-muted-foreground hover:text-foreground">
           Pricing
         </Link>
+        <HeaderNav />
       </nav>
     </header>
   );

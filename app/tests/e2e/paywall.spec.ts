@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pickExample } from "./helpers";
 
 // Free rules + paywall (plan step 8). Mock AI; real Supabase (one anonymous user per test).
 
@@ -8,8 +9,7 @@ const field = (page: Page, label: string) => page.getByLabel(label).filter({ vis
 
 async function tryExample(page: Page, name: string) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try an example" }).click();
-  await page.getByRole("button", { name }).click();
+  await pickExample(page, name);
   await page.getByRole("button", { name: "Pressure-test my plan" }).click();
   await page.waitForURL(/\/p\//);
   await expect(page.getByTestId("test-this-week")).toBeVisible();

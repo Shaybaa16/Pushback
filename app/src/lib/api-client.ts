@@ -33,7 +33,9 @@ export type CritiqueOutcome = { ok: true; data: CritiqueResponse } | { ok: false
  * every answer into one of the states in spec 10. `planId` = re-score that plan.
  */
 export async function requestCritique(plan: PlanInput, planId?: string): Promise<CritiqueOutcome> {
-  if (!(await ensureUser().catch(() => false))) return { ok: false, error: { kind: "failed" } };
+  const session = await ensureUser().catch(() => "failed" as const);
+  if (session === "rate_limited") return { ok: false, error: { kind: "rate_limited" } };
+  if (session !== "ok") return { ok: false, error: { kind: "failed" } };
 
   let res: Response;
   try {

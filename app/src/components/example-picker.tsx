@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -22,6 +23,7 @@ export function ExamplePicker({ onPick }: { onPick: (example: Example) => void }
               type="button"
               className="rounded-md px-2.5 py-2.5 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
               onClick={() => {
+                track("example_used", { example_id: ex.id });
                 onPick(ex);
                 setOpen(false);
               }}

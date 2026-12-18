@@ -43,9 +43,18 @@ function formatTime(iso?: string): string | null {
 }
 
 /** The error states in spec 10. */
-export function CritiqueErrorView({ error, onRetry }: { error: CritiqueFailure; onRetry: () => void }) {
+export function CritiqueErrorView({
+  error,
+  onRetry,
+  saved = Boolean(error.planId),
+}: {
+  error: CritiqueFailure;
+  onRetry: () => void;
+  /** Whether the plan reached the server; only then does the message say it's saved. */
+  saved?: boolean;
+}) {
   let title = "Pushback couldn't finish this critique.";
-  let body = "Your plan is saved, so try again.";
+  let body = saved ? "Your plan is saved, so try again." : "Your text is still here, so try again.";
   let canRetry = true;
 
   if (error.kind === "capacity") {

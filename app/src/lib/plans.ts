@@ -3,6 +3,7 @@ import { matchExample } from "@/content/examples";
 import type { CritiqueResult } from "@/lib/ai/critique";
 import type { Critique } from "@/lib/ai/schema";
 import { planTitle, type PlanInput } from "@/lib/input";
+import { scoreTrend, type ScoreSet } from "@/lib/scores";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -166,4 +167,62 @@ export async function loadPlan(planId: string): Promise<PlanWithVersions | null>
     .maybeSingle();
   if (error || !data) return null;
   return data as unknown as PlanWithVersions;
+}
+
+/** One row of "My plans" (spec 3.6). */
+export type PlanSummary = {
+  id: string;
+  title: string;
+  updatedAt: string;
+  versionCount: number;
+  latest: ScoreSet | null;
+  totals: number[];
+};
+
+/** The signed-in user's plans, newest first, with their scores over time (RLS: own rows only). */
+export async function loadMyPlans(): Promise<PlanSummary[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("plans")
+    .select("id, title, updated_at, versions (n, status, critique)")
+    .order("updated_at", { ascending: false })
+    .order("n", { referencedTable: "versions", ascending: true });
+  if (error || !data) return [];
+  return (
+    data as unknown as {
+      id: string;
+      title: string;
+      updated_at: string;
+      versions: { n: number; status: string; critique: Critique | null }[];
+    }[]
+  ).map((p) => {
+    const scored = p.versions
+      .filter((v) => v.status === "done" && v.critique)
+      .map((v) => ({
+        icp: v.critique!.scores.icp.score,
+        channel: v.critique!.scores.channel.score,
+        offer: v.critique!.scores.offer.score,
+      }));
+    return {
+      id: p.id,
+      title: p.title,
+      updatedAt: p.updated_at,
+      versionCount: p.versions.length,
+      latest: scored.at(-1) ?? null,
+      totals: scoreTrend(scored).totals,
+    };
+  });
+}
+
+/** The signed-in user's profile: null for a visitor with no session. */
+export async function loadAccount(): Promise<{ email: string | null; isAnonymous: boolean; isPro: boolean } | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return null;
+  const { data: profile } = await supabase.from("profiles").select("is_pro").maybeSingle();
+  return {
+    email: data.user.email ?? null,
+    isAnonymous: data.user.is_anonymous === true,
+    isPro: profile?.is_pro === true,
+  };
 }

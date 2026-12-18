@@ -12,10 +12,12 @@ export function createClient() {
  * Makes sure there is a user before a critique is requested. A visitor becomes a Supabase
  * anonymous user only when they press the button, never on page load (spec 7, G20).
  */
-export async function ensureUser(): Promise<boolean> {
+/** "ok", or why the visitor couldn't get a session: Supabase's hourly sign-in cap, or anything else. */
+export async function ensureUser(): Promise<"ok" | "rate_limited" | "failed"> {
   const supabase = createClient();
   const { data } = await supabase.auth.getSession();
-  if (data.session) return true;
+  if (data.session) return "ok";
   const { error } = await supabase.auth.signInAnonymously();
-  return !error;
+  if (!error) return "ok";
+  return error.status === 429 ? "rate_limited" : "failed";
 }

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pickExample } from "./helpers";
 
 // Runs against AI_PROVIDER=mock (playwright.config.ts): no AI quota. Uses the real Supabase
 // project: each submitting test makes one anonymous user (test data, cleared in plan step 15).
@@ -26,8 +27,7 @@ test("a short field shows an inline message and keeps the button disabled", asyn
 
 test("example → submit → plan page shows all 5 parts, and a refresh keeps them", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try an example" }).click();
-  await page.getByRole("button", { name: "An AI meal planner" }).click();
+  await pickExample(page, "An AI meal planner");
 
   // Picking an example fills the form but never submits it (spec 3.1).
   await expect(field(page, OFFER)).toHaveValue(/meal-planning app/);

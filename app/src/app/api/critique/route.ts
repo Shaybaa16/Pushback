@@ -1,3 +1,4 @@
+import { rateLimit } from "@/lib/rate-limit";
 import { critique, CritiqueError } from "@/lib/ai/critique";
 import { validatePlan } from "@/lib/input";
 import { matchExample } from "@/content/examples";
@@ -35,8 +36,10 @@ export async function POST(request: Request) {
 
   // Free rules (spec 6.1). A blocked edit is kept on the plan as a draft (spec 3.4).
   const isExample = matchExample(input.plan) !== null;
+  let isPro = false;
   try {
     const usage = await loadUsage(userId);
+    isPro = usage.isPro;
     const rule = checkFreeRules({ ...usage, isExample, planId });
     if (!rule.allowed) {
       if (planId) {
@@ -48,6 +51,15 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("checking the free rules failed", describe(error));
     return Response.json({ error: "critique_failed" }, { status: 500 });
+  }
+
+  // Rate limits (spec 9): examples count too; a paywall answer above doesn't.
+  const rate = await rateLimit(request, userId, isPro);
+  if (!rate.allowed) {
+    return Response.json(
+      { error: "rate_limited", retryAt: rate.retryAt.toISOString() },
+      { status: 429, headers: { "retry-after": String(Math.ceil((rate.retryAt.getTime() - Date.now()) / 1000)) } },
+    );
   }
 
   let version: Awaited<ReturnType<typeof startVersion>>;
