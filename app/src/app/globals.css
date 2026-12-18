@@ -50,43 +50,44 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Site theme (2026-12-18 revamp): a warm near-black page, lifted cards, one red-orange accent. */
+/* Site theme (2026-12-18 revamp): a near-black page, lifted cards, one highlighter accent. */
 :root {
-  --background: oklch(0.145 0.006 50);
-  --foreground: oklch(0.93 0.014 80);
-  --card: oklch(0.185 0.007 50);
-  --card-foreground: oklch(0.93 0.014 80);
-  --popover: oklch(0.2 0.008 50);
-  --popover-foreground: oklch(0.93 0.014 80);
-  /* Pushback's one accent (spec 11), brightened for a dark page; dark text on it for contrast. */
-  --primary: oklch(0.71 0.165 47);
-  --primary-foreground: oklch(0.16 0.012 40);
-  --accent-soft: oklch(0.25 0.045 40);
-  --accent-strong: oklch(0.82 0.11 60);
-  --secondary: oklch(0.23 0.007 50);
-  --secondary-foreground: oklch(0.93 0.014 80);
-  --muted: oklch(0.22 0.007 50);
-  --muted-foreground: oklch(0.71 0.018 70);
-  --accent: oklch(0.25 0.008 50);
-  --accent-foreground: oklch(0.93 0.014 80);
+  --background: oklch(0.145 0.003 100);
+  --foreground: oklch(0.95 0.006 100);
+  --card: oklch(0.185 0.004 100);
+  --card-foreground: oklch(0.95 0.006 100);
+  --popover: oklch(0.2 0.004 100);
+  --popover-foreground: oklch(0.95 0.006 100);
+  /* Pushback's one accent (spec 11): a highlighter yellow-green, the mark a reviewer leaves on a weak line.
+     Dark text on it for contrast. */
+  --primary: oklch(0.9 0.17 115);
+  --primary-foreground: oklch(0.17 0.02 115);
+  --accent-soft: oklch(0.24 0.035 115);
+  --accent-strong: oklch(0.9 0.13 115);
+  --secondary: oklch(0.23 0.004 100);
+  --secondary-foreground: oklch(0.95 0.006 100);
+  --muted: oklch(0.22 0.004 100);
+  --muted-foreground: oklch(0.71 0.01 100);
+  --accent: oklch(0.25 0.004 100);
+  --accent-foreground: oklch(0.95 0.006 100);
   --destructive: oklch(0.7 0.19 25);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.71 0.165 47);
+  --ring: oklch(0.9 0.17 115);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.185 0.007 50);
-  --sidebar-foreground: oklch(0.955 0.006 75);
-  --sidebar-primary: oklch(0.71 0.165 47);
-  --sidebar-primary-foreground: oklch(0.16 0.012 40);
-  --sidebar-accent: oklch(0.25 0.008 50);
-  --sidebar-accent-foreground: oklch(0.955 0.006 75);
+  --sidebar: oklch(0.185 0.004 100);
+  --sidebar-foreground: oklch(0.95 0.006 100);
+  --sidebar-primary: oklch(0.9 0.17 115);
+  --sidebar-primary-foreground: oklch(0.17 0.02 115);
+  --sidebar-accent: oklch(0.25 0.004 100);
+  --sidebar-accent-foreground: oklch(0.95 0.006 100);
   --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.71 0.165 47);
+  --sidebar-ring: oklch(0.9 0.17 115);
   color-scheme: dark;
 }
 
@@ -99,11 +100,11 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  /* Pushback's one accent (spec 11): a warm, blunt red-orange. */
-  --primary: oklch(0.53 0.19 35);
+  /* Pushback's one accent (spec 11): an olive ink, the light-page form of the highlighter. */
+  --primary: oklch(0.45 0.1 120);
   --primary-foreground: oklch(0.99 0 0);
-  --accent-soft: oklch(0.96 0.03 45);
-  --accent-strong: oklch(0.47 0.16 35);
+  --accent-soft: oklch(0.96 0.04 115);
+  --accent-strong: oklch(0.42 0.09 120);
   --secondary: oklch(0.96 0.005 70);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.96 0.005 70);
@@ -113,7 +114,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.91 0.006 70);
   --input: oklch(0.88 0.008 70);
-  --ring: oklch(0.53 0.19 35);
+  --ring: oklch(0.45 0.1 120);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -139,11 +140,11 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    /* Pushback's one accent (spec 11): a warm, blunt red-orange. */
-    --primary: oklch(0.53 0.19 35);
+    /* Pushback's one accent (spec 11): an olive ink, the light-page form of the highlighter. */
+    --primary: oklch(0.45 0.1 120);
     --primary-foreground: oklch(0.99 0 0);
-    --accent-soft: oklch(0.96 0.03 45);
-    --accent-strong: oklch(0.47 0.16 35);
+    --accent-soft: oklch(0.96 0.04 115);
+    --accent-strong: oklch(0.42 0.09 120);
     --secondary: oklch(0.96 0.005 70);
     --secondary-foreground: oklch(0.205 0 0);
     --muted: oklch(0.96 0.005 70);
@@ -153,7 +154,7 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.91 0.006 70);
     --input: oklch(0.88 0.008 70);
-    --ring: oklch(0.53 0.19 35);
+    --ring: oklch(0.45 0.1 120);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);

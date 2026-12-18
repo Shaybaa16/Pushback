@@ -297,7 +297,7 @@ export default function Home() {
           <div className="relative overflow-hidden rounded-3xl border bg-card px-6 py-14 text-center sm:px-12 sm:py-20">
             <div
               aria-hidden
-              className="pointer-events-none absolute -bottom-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.68_0.18_42/0.22),transparent)] blur-2xl"
+              className="pointer-events-none absolute -bottom-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.9_0.17_115/0.12),transparent)] blur-2xl"
             />
             <div className="relative mx-auto flex max-w-xl flex-col items-center gap-5">
               <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">
