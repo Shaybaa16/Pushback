@@ -35,6 +35,12 @@ function ready(): boolean {
       autocapture: false, // would record clicks with their text
       disable_session_recording: true, // would record the plan as it's typed
       mask_all_text: true,
+      // Only our own events: no surveys, web vitals, experiments or extra scripts.
+      disable_surveys: true,
+      capture_performance: false,
+      disable_web_experiments: true,
+      disable_external_dependency_loading: true,
+      advanced_disable_flags: true,
     });
     started = true;
   }

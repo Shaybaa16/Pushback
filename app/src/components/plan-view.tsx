@@ -163,12 +163,17 @@ export function PlanView({ plan, isPro = false }: { plan: PlanWithVersions; isPr
   const becamePro = useCallback(() => {
     setPro(true);
     setPaywall(null);
-    setToast({ message: "You're Pro. Thanks!", tone: "success" });
     const action = blocked.current;
     blocked.current = null;
+    // Still on the page (signed in to a Pro account): the click is recent, so run the export.
+    // Back from Stripe the browser blocks copying and new tabs without a click, so say it's unlocked.
     if (action === "markdown") void copyMarkdown();
     else if (action === "print") openPrint();
     else if (changed) submit(draft); // the blocked re-score, with the saved draft (spec 3.5)
+    setToast({
+      message: action || changed ? "You're Pro. Thanks!" : "You're Pro. Export and unlimited re-scores are unlocked.",
+      tone: "success",
+    });
     router.refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the latest draft at call time
   }, [changed, draft]);

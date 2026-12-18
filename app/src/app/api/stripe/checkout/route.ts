@@ -45,6 +45,8 @@ export async function POST(request: Request) {
       success_url: `${origin}${back}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${back}?checkout=cancel`,
       allow_promotion_codes: false,
+      // The paywall promises $19/month: keep Checkout in USD instead of the visitor's currency.
+      adaptive_pricing: { enabled: false },
     });
     if (!session.url) throw new Error("no checkout url");
     return Response.json({ url: session.url });
