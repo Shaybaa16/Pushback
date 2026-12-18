@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanText, validatePlan } from "@/lib/input";
+import { cleanText, planTitle, validatePlan } from "@/lib/input";
 import { EXAMPLES, matchExample } from "@/content/examples";
 
 const ok = "Bookkeeping for freelance designers in Leeds";
@@ -29,6 +29,18 @@ describe("validatePlan", () => {
 describe("cleanText", () => {
   it("removes control characters but keeps line breaks", () => {
     expect(cleanText("a\u0000b\r\nc\n\n\n\nd")).toBe("ab\nc\n\nd");
+  });
+});
+
+describe("planTitle (spec 3.6)", () => {
+  it("keeps a short offer whole, with spaces collapsed", () => {
+    expect(planTitle("  Bookkeeping   for\nfreelance designers  ")).toBe("Bookkeeping for freelance designers");
+  });
+  it("cuts a long offer at a word, under ~60 characters, with an ellipsis", () => {
+    const title = planTitle(EXAMPLES[0].offer);
+    expect(title.endsWith("…")).toBe(true);
+    expect(title.length).toBeLessThanOrEqual(61);
+    expect(EXAMPLES[0].offer.startsWith(title.slice(0, -1))).toBe(true);
   });
 });
 

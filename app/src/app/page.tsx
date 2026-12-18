@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { PushbackTool } from "@/components/pushback-tool";
+import { SiteHeader } from "@/components/site-header";
 import { FREE_OWN_PLANS, FREE_RESCORES, PRO_PRICE_USD } from "@/lib/limits";
 
 const STEPS = [
@@ -28,16 +28,7 @@ const PRO_FEATURES = [
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-5 sm:px-6">
-        <Link href="/" className="text-lg font-extrabold tracking-tight">
-          Push<span className="text-primary">back</span>
-        </Link>
-        <nav className="flex items-center gap-5 text-sm font-medium">
-          <a href="#pricing" className="text-muted-foreground hover:text-foreground">
-            Pricing
-          </a>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-20 px-5 pt-6 pb-20 sm:px-6 sm:pt-10">
         <PushbackTool />

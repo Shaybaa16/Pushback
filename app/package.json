@@ -10,12 +10,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "eval": "tsx --env-file=.env.local evals/run.ts"
+    "eval": "tsx --env-file=.env.local evals/run.ts",
+    "check:rls": "tsx --env-file=.env.local scripts/rls-check.mts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.142",
     "@ai-sdk/groq": "^4.0.97",
     "@base-ui/react": "^1.9.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "ai": "^7.1.8",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

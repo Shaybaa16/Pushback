@@ -32,6 +32,15 @@ export function checkField(text: string): FieldError | null {
   return null;
 }
 
+/** Spec 3.6: a plan's title is the first ~60 characters of field 1, cut at a word. */
+export function planTitle(offer: string): string {
+  const flat = offer.replace(/\s+/g, " ").trim();
+  if (flat.length <= 60) return flat;
+  const cut = flat.slice(0, 60);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 30 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
 export function validatePlan(raw: unknown): InputResult {
   const obj = (raw ?? {}) as Record<string, unknown>;
   const plan: PlanInput = {
