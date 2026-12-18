@@ -7,12 +7,12 @@ export const SCORE_LABELS = {
   offer: "Offer",
 } as const;
 
-const BAND_FILL = { low: "bg-red-500", mid: "bg-amber-500", high: "bg-green-600" } as const;
+const BAND_FILL = { low: "bg-red-400", mid: "bg-amber-400", high: "bg-emerald-400" } as const;
 
 const BAND_STYLES = {
-  low: "border-red-200 bg-red-50 text-red-800",
-  mid: "border-amber-200 bg-amber-50 text-amber-900",
-  high: "border-green-200 bg-green-50 text-green-800",
+  low: "border-red-400/25 bg-red-400/10 text-red-300",
+  mid: "border-amber-400/25 bg-amber-400/10 text-amber-200",
+  high: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
 } as const;
 
 export function ScoreCard({ label, score, reason }: { label: string; score: number; reason: string }) {

@@ -13,10 +13,13 @@ export const metadata: Metadata = { title: "Print: Pushback", robots: { index: f
 /** Spec 3.7: a clean page for the browser's "Save as PDF". Pro only. */
 export default function PrintPage(props: PageProps<"/p/[planId]/print">) {
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-10 print:max-w-none print:p-0">
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
-        <Printable {...props} />
-      </Suspense>
+    // The print view stays light on screen and on paper, whatever the site theme.
+    <main className="theme-light flex-1 bg-background text-foreground">
+      <div className="mx-auto w-full max-w-2xl px-6 py-10 print:max-w-none print:p-0">
+        <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+          <Printable {...props} />
+        </Suspense>
+      </div>
     </main>
   );
 }

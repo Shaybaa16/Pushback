@@ -1,8 +1,8 @@
 import { scoreBand } from "@/lib/scores";
 import { cn } from "@/lib/utils";
 
-const BAND_STROKE = { low: "stroke-red-600", mid: "stroke-amber-500", high: "stroke-green-600" } as const;
-const BAND_TEXT = { low: "text-red-700", mid: "text-amber-700", high: "text-green-700" } as const;
+const BAND_STROKE = { low: "stroke-red-400", mid: "stroke-amber-400", high: "stroke-emerald-400" } as const;
+const BAND_TEXT = { low: "text-red-300", mid: "text-amber-200", high: "text-emerald-300" } as const;
 const BAND_WORD = { low: "Weak", mid: "Shaky", high: "Strong" } as const;
 
 /**

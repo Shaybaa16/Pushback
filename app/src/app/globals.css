@@ -9,9 +9,9 @@
   --color-accent-soft: var(--accent-soft);
   --color-accent-strong: var(--accent-strong);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,7 +50,48 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Site theme (2026-12-18 revamp): a warm near-black page, lifted cards, one red-orange accent. */
 :root {
+  --background: oklch(0.145 0.006 50);
+  --foreground: oklch(0.955 0.006 75);
+  --card: oklch(0.185 0.007 50);
+  --card-foreground: oklch(0.955 0.006 75);
+  --popover: oklch(0.2 0.008 50);
+  --popover-foreground: oklch(0.955 0.006 75);
+  /* Pushback's one accent (spec 11), brightened for a dark page; dark text on it for contrast. */
+  --primary: oklch(0.68 0.18 42);
+  --primary-foreground: oklch(0.16 0.012 40);
+  --accent-soft: oklch(0.25 0.045 40);
+  --accent-strong: oklch(0.8 0.13 50);
+  --secondary: oklch(0.23 0.007 50);
+  --secondary-foreground: oklch(0.955 0.006 75);
+  --muted: oklch(0.22 0.007 50);
+  --muted-foreground: oklch(0.7 0.012 65);
+  --accent: oklch(0.25 0.008 50);
+  --accent-foreground: oklch(0.955 0.006 75);
+  --destructive: oklch(0.7 0.19 25);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.68 0.18 42);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.185 0.007 50);
+  --sidebar-foreground: oklch(0.955 0.006 75);
+  --sidebar-primary: oklch(0.68 0.18 42);
+  --sidebar-primary-foreground: oklch(0.16 0.012 40);
+  --sidebar-accent: oklch(0.25 0.008 50);
+  --sidebar-accent-foreground: oklch(0.955 0.006 75);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.68 0.18 42);
+  color-scheme: dark;
+}
+
+/* The light palette: the print view (on screen and on paper). */
+.theme-light {
   /* A warm off-white page, so white cards lift off it (design pass 2026-12-18). */
   --background: oklch(0.985 0.004 70);
   --foreground: oklch(0.17 0.01 50);
@@ -87,6 +128,47 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
+}
+@media print {
+  :root {
+    /* A warm off-white page, so white cards lift off it (design pass 2026-12-18). */
+    --background: oklch(0.985 0.004 70);
+    --foreground: oklch(0.17 0.01 50);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    /* Pushback's one accent (spec 11): a warm, blunt red-orange. */
+    --primary: oklch(0.53 0.19 35);
+    --primary-foreground: oklch(0.99 0 0);
+    --accent-soft: oklch(0.96 0.03 45);
+    --accent-strong: oklch(0.47 0.16 35);
+    --secondary: oklch(0.96 0.005 70);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.96 0.005 70);
+    --muted-foreground: oklch(0.5 0.01 60);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.91 0.006 70);
+    --input: oklch(0.88 0.008 70);
+    --ring: oklch(0.53 0.19 35);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+  }
 }
 
 .dark {
@@ -132,5 +214,10 @@
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
   }
 }

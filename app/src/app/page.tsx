@@ -99,21 +99,17 @@ export default function Home() {
         <section className="relative overflow-hidden border-b">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,oklch(0.5_0.01_60/0.07)_1px,transparent_1px),linear-gradient(to_bottom,oklch(0.5_0.01_60/0.07)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)] bg-[size:44px_44px]"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-40 right-[-10%] size-[640px] rounded-full bg-[radial-gradient(closest-side,oklch(0.75_0.15_45/0.35),transparent)] blur-2xl"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,oklch(1_0_0/0.045)_1px,transparent_1px),linear-gradient(to_bottom,oklch(1_0_0/0.045)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)] bg-[size:44px_44px]"
           />
           <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-5 pt-14 pb-20 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-16 lg:pt-20 lg:pb-28">
             <div className="flex flex-col gap-6">
               <p className="flex w-fit items-center gap-2 rounded-full border bg-card/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur">
-                <span className="rounded-full bg-primary/10 px-1.5 py-px font-semibold text-primary">New</span>
+                <span className="size-1.5 rounded-full bg-primary" aria-hidden />
                 For pre-revenue founders
               </p>
               <h1 className="text-[2.6rem] leading-[1.02] font-bold tracking-[-0.03em] text-balance sm:text-6xl lg:text-[3.4rem] xl:text-[3.6rem]">
                 Your <span className="whitespace-nowrap">go-to-market</span> plan,{" "}
-                <span className="whitespace-nowrap bg-gradient-to-br from-primary to-[oklch(0.62_0.17_55)] bg-clip-text text-transparent">
+                <span className="whitespace-nowrap text-primary">
                   pressure-tested.
                 </span>
               </h1>
@@ -167,7 +163,7 @@ export default function Home() {
               title="It tells you the part you didn't want to hear."
               body="A sample critique of a common first plan: a decent product aimed at everyone, sold through every channel at once."
             />
-            <div className="overflow-hidden rounded-2xl border bg-background shadow-[0_30px_60px_-30px_rgb(60_30_10/0.35)]">
+            <div className="overflow-hidden rounded-2xl border bg-background shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)]">
               <div className="flex items-center gap-2 border-b bg-muted/70 px-4 py-2.5">
                 <span className="flex gap-1.5" aria-hidden>
                   <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -247,16 +243,16 @@ export default function Home() {
 
         {/* Closing call to action */}
         <section className="mx-auto w-full max-w-6xl px-5 pb-24 sm:px-8">
-          <div className="relative overflow-hidden rounded-3xl bg-[oklch(0.2_0.02_45)] px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+          <div className="relative overflow-hidden rounded-3xl border bg-card px-6 py-14 text-center sm:px-12 sm:py-20">
             <div
               aria-hidden
-              className="pointer-events-none absolute -bottom-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.6_0.19_40/0.55),transparent)] blur-2xl"
+              className="pointer-events-none absolute -bottom-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.68_0.18_42/0.22),transparent)] blur-2xl"
             />
             <div className="relative mx-auto flex max-w-xl flex-col items-center gap-5">
               <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">
                 Find the hole in your plan before your customers do.
               </h2>
-              <p className="text-lg text-white/70">Two sentences. A few seconds. No sign-up.</p>
+              <p className="text-lg text-muted-foreground">Two sentences. A few seconds. No sign-up.</p>
               <Link href="/#try" className={buttonVariants({ size: "lg", className: "mt-2 h-12 gap-2 px-6 text-base" })}>
                 Pressure-test my plan
                 <ArrowRight aria-hidden />
@@ -292,7 +288,7 @@ function PriceCard({
     <div
       className={cn(
         "relative flex flex-col gap-6 rounded-3xl border bg-card p-8",
-        highlight ? "border-primary/40 shadow-[0_30px_60px_-30px_oklch(0.53_0.19_35/0.5)] ring-1 ring-primary/30" : "shadow-xs",
+        highlight ? "border-primary/40 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)] ring-1 ring-primary/30" : "shadow-xs",
       )}
     >
       {highlight ? (

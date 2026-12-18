@@ -3,8 +3,8 @@ import type { ScoreChange } from "@/lib/scores";
 import { cn } from "@/lib/utils";
 
 const DIRECTION = {
-  up: { mark: "▲", words: "up", style: "border-green-200 bg-green-50 text-green-800" },
-  down: { mark: "▼", words: "down", style: "border-red-200 bg-red-50 text-red-800" },
+  up: { mark: "▲", words: "up", style: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300" },
+  down: { mark: "▼", words: "down", style: "border-red-400/25 bg-red-400/10 text-red-300" },
   same: { mark: "=", words: "no change", style: "border-border bg-muted text-muted-foreground" },
 } as const;
 

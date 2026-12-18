@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "My plans: Pushback", robots: { index: false } };
 
-const BAND_DOT = { low: "bg-red-500", mid: "bg-amber-500", high: "bg-green-600" } as const;
+const BAND_DOT = { low: "bg-red-400", mid: "bg-amber-400", high: "bg-emerald-400" } as const;
 
 /** Pro home (spec 3.6). */
 export default function PlansPage() {

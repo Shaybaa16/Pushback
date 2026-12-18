@@ -127,7 +127,7 @@ export function PushbackTool() {
         </p>
       ) : null}
       {error ? <CritiqueErrorView error={error.failure} onRetry={() => submit(error.plan)} /> : null}
-      <div className="rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-24px_rgb(60_30_10/0.25)] ring-1 ring-black/[0.02] sm:p-7">
+      <div className="rounded-2xl border bg-card p-5 shadow-[0_24px_60px_-24px_rgb(0_0_0/0.7)] ring-1 ring-white/[0.04] sm:p-7">
       <div className="mb-5 flex items-center justify-between gap-3 border-b pb-4">
         <p className="text-sm font-semibold">Your plan, in two sentences</p>
         <span className="flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">

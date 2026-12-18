@@ -13,16 +13,16 @@ const SAMPLE = {
 };
 
 const CHIP = {
-  low: "border-red-200 bg-red-50 text-red-800",
-  mid: "border-amber-200 bg-amber-50 text-amber-900",
-  high: "border-green-200 bg-green-50 text-green-800",
+  low: "border-red-400/25 bg-red-400/10 text-red-300",
+  mid: "border-amber-400/25 bg-amber-400/10 text-amber-200",
+  high: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
 } as const;
 
 /** A static preview of the output on the landing page, so visitors see what they'll get. */
 export function SampleCritique() {
   const s = SAMPLE.scores;
   return (
-    <figure className="overflow-hidden rounded-2xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)]">
+    <figure className="overflow-hidden rounded-2xl border bg-card shadow-[0_12px_32px_-16px_rgb(0_0_0/0.6)]">
       <div className="flex items-center gap-2 border-b bg-muted/60 px-5 py-3 text-xs text-muted-foreground">
         <span className="rounded-full bg-card px-2 py-0.5 font-medium text-foreground ring-1 ring-border">Sample</span>
         <span className="truncate">&ldquo;{SAMPLE.plan}&rdquo;</span>
