@@ -206,29 +206,16 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Sample, framed as the product */}
-        <section id="sample" className="scroll-mt-16 border-y bg-card/50">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        {/* Sample: a plan marked up the way the critique reads it */}
+        <section id="sample" className="scroll-mt-16 border-y bg-card/30">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 py-24 sm:px-8">
             <SectionHeading
               eyebrow="See it in action"
               title="It tells you the part you didn't want to hear."
               body="A sample critique of a common first plan: a decent product aimed at everyone, sold through every channel at once."
+              center
             />
-            <div className="overflow-hidden rounded-2xl border bg-background shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)]">
-              <div className="flex items-center gap-2 border-b bg-muted/70 px-4 py-2.5">
-                <span className="flex gap-1.5" aria-hidden>
-                  <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-                  <span className="size-2.5 rounded-full bg-[#febc2e]" />
-                  <span className="size-2.5 rounded-full bg-[#28c840]" />
-                </span>
-                <span className="mx-auto truncate rounded-md bg-background px-3 py-0.5 text-[11px] text-muted-foreground">
-                  pushback-mu.vercel.app
-                </span>
-              </div>
-              <div className="p-3 sm:p-4">
-                <SampleCritique />
-              </div>
-            </div>
+            <SampleCritique />
           </div>
         </section>
 
