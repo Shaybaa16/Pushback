@@ -93,6 +93,7 @@ Schedule re-planned from Thu 17 morning [G22].
    *Done 2026-12-16: baseline FAIL with the placeholder guide (see grill-notes S5–S7). No prompt or guide tuning before the founder has read it.*
 4. **Landing page + critique view.** PlanForm, ExamplePicker, CritiqueView, ScoreCard, streaming render (each section shows only when complete), loading/slow/error states.
    *Proof:* Playwright (mock): example → submit → the verdict shows → all 5 parts show. Screenshots at 390px and 1280px.
+   *Done 2026-12-18.* No database yet, so the critique shows on the landing page itself, with the plan editable under it; step 5 moves it to `/p/[planId]`. The price and free limits are read from `src/lib/limits.ts` (rules added in step 8). "Sign in" is left out of the header until step 9, so it doesn't lead to a 404.
 5. **Supabase.** Migration, anonymous sign-in on button press, saving plans and versions (`pending` → `done`/`failed`) [G19], `/p/[planId]` loading from the database, `is_example` [G1].
    *Proof:* a refresh keeps the critique. RLS test: user B gets nothing for user A's plan. A failed critique leaves a `failed` row.
 6. **Re-score + score-change strip + version switcher.** `scores.ts`.

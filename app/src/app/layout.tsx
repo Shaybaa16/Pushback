@@ -23,7 +23,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <noscript>
+          <p className="bg-accent-soft px-5 py-3 text-center text-sm">
+            Pushback needs JavaScript to run. Turn it on and reload the page.
+          </p>
+        </noscript>
+        {children}
+      </body>
     </html>
   );
 }
