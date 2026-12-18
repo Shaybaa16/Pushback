@@ -101,7 +101,7 @@ export function PushbackTool() {
 
   if (isPending || checkoutState === "confirming") {
     return (
-      <div ref={topRef} className="scroll-mt-6">
+      <div ref={topRef} className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
         {watcher}
         <CritiqueSkeleton />
       </div>
@@ -109,7 +109,7 @@ export function PushbackTool() {
   }
 
   return (
-    <div ref={topRef} className="flex scroll-mt-6 flex-col gap-10">
+    <div ref={topRef} className="flex scroll-mt-24 flex-col gap-4">
       {watcher}
       {toast ? <Toast message={toast} tone="success" onDone={() => setToast(null)} /> : null}
       {paywall ? (
@@ -121,26 +121,21 @@ export function PushbackTool() {
           beforeCheckout={() => window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draftRef.current))}
         />
       ) : null}
-      <div className="flex flex-col gap-4">
-        <p className="w-fit rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs">
-          For pre-revenue founders · <span className="text-foreground">free to try, no sign-up</span>
-        </p>
-        <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-[3.4rem]">
-          Your <span className="whitespace-nowrap">go-to-market</span> plan,{" "}
-          <span className="whitespace-nowrap">pressure-tested.</span>
-        </h1>
-        <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-          Write it in two sentences. Get the pushback a sharp advisor would give you, not the agreeable
-          advice AI usually gives.
-        </p>
-      </div>
       {checkoutState === "finishing" ? (
         <p role="alert" className="rounded-xl border bg-accent-soft p-4 text-sm">
           Payment received, finishing setup… Reload in a moment if Pro doesn&apos;t switch on.
         </p>
       ) : null}
       {error ? <CritiqueErrorView error={error.failure} onRetry={() => submit(error.plan)} /> : null}
-      <div className="rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] sm:p-7">
+      <div className="rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_24px_48px_-24px_rgb(60_30_10/0.25)] ring-1 ring-black/[0.02] sm:p-7">
+      <div className="mb-5 flex items-center justify-between gap-3 border-b pb-4">
+        <p className="text-sm font-semibold">Your plan, in two sentences</p>
+        <span className="flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-green-500" aria-hidden />
+          <span className="hidden sm:inline">Takes about 10 seconds</span>
+          <span className="sm:hidden">About 10 s</span>
+        </span>
+      </div>
       <PlanForm
         value={draft}
         onChange={(v) => {

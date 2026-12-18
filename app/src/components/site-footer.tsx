@@ -1,35 +1,37 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 
-const LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/signin", label: "Sign in" },
+const COLUMNS = [
+  { title: "Product", links: [{ href: "/#how", label: "How it works" }, { href: "/#pricing", label: "Pricing" }, { href: "/#faq", label: "FAQ" }] },
+  { title: "Company", links: [{ href: "/about", label: "About" }, { href: "/signin", label: "Sign in" }] },
+  { title: "Legal", links: [{ href: "/privacy", label: "Privacy" }, { href: "/terms", label: "Terms" }] },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t bg-card/60">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 py-10 text-sm sm:px-6">
-        <div className="flex flex-col justify-between gap-6 sm:flex-row">
-          <div className="flex max-w-xs flex-col gap-2">
-            <span className="text-base font-extrabold tracking-tight">
-              Push<span className="text-primary">back</span>
-            </span>
-            <p className="text-muted-foreground">The honest second opinion on your go-to-market plan, before you spend months on it.</p>
+    <footer className="mt-auto border-t bg-card">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-12 text-sm sm:px-8">
+        <div className="grid gap-10 md:grid-cols-[1.5fr_repeat(3,1fr)]">
+          <div className="flex max-w-xs flex-col gap-3">
+            <Logo />
+            <p className="leading-relaxed text-muted-foreground">
+              The honest second opinion on your go-to-market plan, before you spend months on it.
+            </p>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-2 sm:grid-cols-1">
-            {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="text-muted-foreground hover:text-foreground">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
+          {COLUMNS.map((c) => (
+            <nav key={c.title} aria-label={c.title} className="flex flex-col gap-2.5">
+              <p className="text-xs font-semibold tracking-wider text-foreground uppercase">{c.title}</p>
+              {c.links.map((l) => (
+                <Link key={l.href} href={l.href} className="text-muted-foreground transition-colors hover:text-foreground">
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          ))}
         </div>
-        <div className="flex flex-col gap-1 border-t pt-6 text-xs leading-relaxed text-muted-foreground">
-          <p>Payments run in Stripe test mode, so no real money moves.</p>
-          <p>Critiques are written by AI (Groq, with Google Gemini as a backup) and can be wrong. © 2026 Pushback.</p>
+        <div className="flex flex-col gap-1 border-t pt-6 text-xs leading-relaxed text-muted-foreground sm:flex-row sm:justify-between">
+          <p>© 2026 Pushback. Payments run in Stripe test mode, so no real money moves.</p>
+          <p>Critiques are written by AI and can be wrong.</p>
         </div>
       </div>
     </footer>
