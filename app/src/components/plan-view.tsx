@@ -9,7 +9,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { matchExample } from "@/content/examples";
 import { requestCritique, type CritiqueFailure } from "@/lib/api-client";
 import type { FieldError, PlanInput } from "@/lib/input";
-import { FREE_RESCORES } from "@/lib/limits";
+import { freeRescoresLeft, type PaywallTrigger } from "@/lib/limits";
+import { PaywallModal } from "@/components/paywall-modal";
 import type { PlanWithVersions } from "@/lib/plans";
 import { scoreChanges, type ScoreSet } from "@/lib/scores";
 import type { Critique } from "@/lib/ai/schema";
@@ -26,7 +27,7 @@ const PENDING_POLL_MS = 2_000;
 const PENDING_GIVE_UP_MS = 60_000;
 
 /** The plan page (spec 3.2): the latest critique, then the plan, editable, with re-score. */
-export function PlanView({ plan }: { plan: PlanWithVersions }) {
+export function PlanView({ plan, isPro = false }: { plan: PlanWithVersions; isPro?: boolean }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<CritiqueFailure | null>(null);
@@ -34,6 +35,7 @@ export function PlanView({ plan }: { plan: PlanWithVersions }) {
   const [stale, setStale] = useState(false);
   /** An older critique picked in the version switcher; null = the latest. */
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [paywall, setPaywall] = useState<PaywallTrigger | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
   const latest = plan.versions.at(-1);
@@ -72,6 +74,12 @@ export function PlanView({ plan }: { plan: PlanWithVersions }) {
           setServerErrors(outcome.error.fields);
           return;
         }
+        if (!outcome.ok && outcome.error.kind === "paywall") {
+          // The server kept the edit as a draft (spec 3.4); the critique on screen stays.
+          setPaywall(outcome.error.trigger);
+          router.refresh();
+          return;
+        }
         if (!outcome.ok) setError(outcome.error);
         setStale(false);
         router.refresh();
@@ -79,14 +87,25 @@ export function PlanView({ plan }: { plan: PlanWithVersions }) {
     });
   }
 
-  // Free-user hint (spec 3.2). The real rules arrive in step 8 (limits.ts).
+  // Free-user hint (spec 3.2), from the same numbers as the free rules.
   const ownVersions = plan.versions.filter((v) => !v.is_example && v.status !== "failed").length;
-  const rescoresLeft = Math.max(0, 1 + FREE_RESCORES - Math.max(ownVersions, 1));
-  const hint = matchExample(draft)
-    ? "Edit it to make it yours, then re-score."
-    : rescoresLeft > 0
-      ? `${rescoresLeft} free re-score${rescoresLeft === 1 ? "" : "s"} left.`
-      : "Next re-score is Pro.";
+  const rescoresLeft = freeRescoresLeft(ownVersions);
+  const hint = isPro
+    ? null
+    : matchExample(draft)
+      ? "Edit it to make it yours, then re-score."
+      : rescoresLeft > 0
+        ? `${rescoresLeft} free re-score${rescoresLeft === 1 ? "" : "s"} left.`
+        : "Next re-score is Pro.";
+
+  // The paywall shows the founder's own change so far: their first own critique against the latest.
+  const ownDone = plan.versions.filter((v) => !v.is_example && v.status === "done" && v.critique);
+  const firstOwn = ownDone[0];
+  const lastOwn = ownDone.at(-1);
+  const ownChanges =
+    firstOwn && lastOwn && firstOwn !== lastOwn
+      ? scoreChanges(scoresOf(firstOwn.critique!), scoresOf(lastOwn.critique!))
+      : null;
 
   // Finished critiques, oldest first: the switcher lists them, the strip compares neighbours (spec 3.3).
   const done = plan.versions.filter((v) => v.status === "done" && v.critique);
@@ -118,6 +137,15 @@ export function PlanView({ plan }: { plan: PlanWithVersions }) {
 
   return (
     <div ref={topRef} className="flex scroll-mt-6 flex-col gap-12">
+      {paywall ? (
+        <PaywallModal
+          open
+          onOpenChange={(open) => !open && setPaywall(null)}
+          trigger={paywall}
+          changes={ownChanges}
+          fromN={firstOwn?.n}
+        />
+      ) : null}
       {top}
 
       <section className="flex flex-col gap-5 border-t pt-10" aria-labelledby="revise-heading">

@@ -6,6 +6,8 @@ import { CritiqueErrorView, CritiqueSkeleton } from "@/components/critique-state
 import { PlanForm } from "@/components/plan-form";
 import { requestCritique, type CritiqueFailure } from "@/lib/api-client";
 import type { FieldError, PlanInput } from "@/lib/input";
+import type { PaywallTrigger } from "@/lib/limits";
+import { PaywallModal } from "@/components/paywall-modal";
 
 /**
  * The tool on the landing page (spec 3.1). Requesting a critique creates the plan and its
@@ -17,6 +19,7 @@ export function PushbackTool() {
   const [draft, setDraft] = useState<PlanInput>({ offer: "", channel: "" });
   const [error, setError] = useState<{ failure: CritiqueFailure; plan: PlanInput } | null>(null);
   const [serverErrors, setServerErrors] = useState<Partial<Record<keyof PlanInput, FieldError>>>({});
+  const [paywall, setPaywall] = useState<PaywallTrigger | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
   function submit(plan: PlanInput) {
@@ -28,7 +31,9 @@ export function PushbackTool() {
       // A plan saved before the AI failed opens on its own page, with Retry there.
       const planId = outcome.ok ? outcome.data.planId : outcome.error.planId;
       startTransition(() => {
-        if (planId) {
+        if (!outcome.ok && outcome.error.kind === "paywall") {
+          setPaywall(outcome.error.trigger);
+        } else if (planId) {
           router.push(`/p/${planId}`);
         } else if (!outcome.ok && outcome.error.kind === "invalid_input") {
           setServerErrors(outcome.error.fields);
@@ -49,6 +54,9 @@ export function PushbackTool() {
 
   return (
     <div ref={topRef} className="flex scroll-mt-6 flex-col gap-10">
+      {paywall ? (
+        <PaywallModal open onOpenChange={(open) => !open && setPaywall(null)} trigger={paywall} />
+      ) : null}
       <div className="flex flex-col gap-4">
         <h1 className="text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl">
           Your <span className="whitespace-nowrap">go-to-market</span> plan, pressure-tested.

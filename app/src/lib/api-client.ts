@@ -1,5 +1,6 @@
 import type { Critique } from "@/lib/ai/schema";
 import type { FieldError, PlanInput } from "@/lib/input";
+import type { PaywallTrigger } from "@/lib/limits";
 import { ensureUser } from "@/lib/supabase/client";
 
 /** What `POST /api/critique` returns on success. */
@@ -18,6 +19,7 @@ export type CritiqueFailure = (
   | { kind: "capacity" }
   | { kind: "rate_limited"; retryAt?: string }
   | { kind: "not_found" }
+  | { kind: "paywall"; trigger: PaywallTrigger }
   | { kind: "failed" }
 ) & {
   /** Set when the plan was saved before the AI failed, so the page can move to it. */
@@ -51,6 +53,10 @@ export async function requestCritique(plan: PlanInput, planId?: string): Promise
     return { ok: false, error: { kind: "invalid_input", fields: (body.fields ?? {}) as never } };
   }
   if (res.status === 404) return { ok: false, error: { kind: "not_found" } };
+  if (res.status === 402) {
+    const trigger = body.trigger === "new_plan" || body.trigger === "export" ? body.trigger : "rescore";
+    return { ok: false, error: { kind: "paywall", trigger } };
+  }
   if (res.status === 503) return { ok: false, error: { kind: "capacity", planId: savedPlanId } };
   if (res.status === 429) {
     return {

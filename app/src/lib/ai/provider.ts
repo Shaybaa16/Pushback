@@ -27,14 +27,17 @@ export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
 /** Low: same quality as medium in the step 3 evals, about half the time (S6b). Founder decision 2026-12-18. */
 export const REASONING_EFFORT = (process.env.GROQ_REASONING_EFFORT ?? "low") as "low" | "medium" | "high";
 
-function groqEntry(modelId: string = GROQ_MODEL): ModelEntry {
+function groqEntry(
+  modelId: string = GROQ_MODEL,
+  effort: "low" | "medium" | "high" = REASONING_EFFORT,
+): ModelEntry {
   return {
     id: `groq/${modelId}`,
     model: createGroq()(modelId),
     timeoutMs: 30_000,
     providerOptions: {
       groq: {
-        reasoningEffort: REASONING_EFFORT,
+        reasoningEffort: effort,
         // Strict mode rejects a whole answer over one long string; Zod checks the result instead.
         strictJsonSchema: false,
       },
@@ -86,10 +89,12 @@ export function getModelChain(provider = process.env.AI_PROVIDER ?? "groq"): Mod
  * (docs/evals.md, G18). Gemini first; its free tier is flaky (S3), so Groq models follow.
  */
 export function getJudgeChain(writerId: string): ModelEntry[] {
+  // Judges always reason at medium, whatever the writer uses: a sloppy judge makes the
+  // must-catch numbers noise (found 2026-12-18 after the writer moved to low).
   const all = [
     { ...geminiEntry(), timeoutMs: 40_000 },
-    groqEntry(GROQ_BACKUP_MODEL),
-    groqEntry(GROQ_MODEL),
+    groqEntry(GROQ_BACKUP_MODEL, "medium"),
+    groqEntry(GROQ_MODEL, "medium"),
   ];
   return all.filter((e) => e.id !== writerId);
 }

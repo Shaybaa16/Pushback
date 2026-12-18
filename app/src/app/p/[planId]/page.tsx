@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { CritiqueSkeleton } from "@/components/critique-states";
 import { PlanView } from "@/components/plan-view";
 import { SiteHeader } from "@/components/site-header";
-import { loadPlan } from "@/lib/plans";
+import { loadIsPro, loadPlan } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Your plan: Pushback",
@@ -33,7 +33,7 @@ async function Plan({ params }: { params: PageProps<"/p/[planId]">["params"] }) 
   // Everything below is per request (cookies, the clock inside Supabase Auth): keep it out of the static shell.
   await io();
   const { planId } = await params;
-  const plan = await loadPlan(planId);
+  const [plan, isPro] = await Promise.all([loadPlan(planId), loadIsPro()]);
   if (!plan || plan.versions.length === 0) notFound();
-  return <PlanView plan={plan} />;
+  return <PlanView plan={plan} isPro={isPro} />;
 }

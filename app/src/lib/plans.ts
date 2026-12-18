@@ -28,6 +28,38 @@ export type PlanWithVersions = {
 
 export class PlanNotFoundError extends Error {}
 
+/** What the free rules need (spec 6.1): Pro or not, and own non-failed versions per plan. */
+export async function loadUsage(userId: string): Promise<{ isPro: boolean; ownVersionsByPlan: Record<string, number> }> {
+  const db = createAdminClient();
+  const [{ data: profile, error: pErr }, { data: rows, error: vErr }] = await Promise.all([
+    db.from("profiles").select("is_pro").eq("id", userId).maybeSingle(),
+    db
+      .from("versions")
+      .select("plan_id, plans!inner(user_id)")
+      .eq("plans.user_id", userId)
+      .eq("is_example", false)
+      .neq("status", "failed"),
+  ]);
+  if (pErr) throw pErr;
+  if (vErr) throw vErr;
+  const ownVersionsByPlan: Record<string, number> = {};
+  for (const row of rows ?? []) {
+    const id = row.plan_id as string;
+    ownVersionsByPlan[id] = (ownVersionsByPlan[id] ?? 0) + 1;
+  }
+  return { isPro: profile?.is_pro === true, ownVersionsByPlan };
+}
+
+/** Spec 3.4: an edit blocked by the paywall is kept on the plan, not thrown away. */
+export async function saveDraft(userId: string, planId: string, plan: PlanInput): Promise<void> {
+  const { error } = await createAdminClient()
+    .from("plans")
+    .update({ draft_offer: plan.offer, draft_channel: plan.channel })
+    .eq("id", planId)
+    .eq("user_id", userId);
+  if (error) throw error;
+}
+
 /**
  * Creates the plan (when `planId` is null) and a `pending` version before the AI is called
  * (G19). The server writes with the service role, after checking the plan is this user's.
@@ -77,7 +109,11 @@ export async function startVersion(
       .select("id")
       .single();
     if (!error) {
-      await db.from("plans").update({ updated_at: new Date().toISOString() }).eq("id", id);
+      // A new version uses up any draft the paywall kept.
+      await db
+        .from("plans")
+        .update({ updated_at: new Date().toISOString(), draft_offer: null, draft_channel: null })
+        .eq("id", id);
       return { planId: id, versionId: data.id as string, n };
     }
     if (error.code !== "23505") throw error; // not a unique clash
@@ -107,6 +143,13 @@ export async function finishVersion(versionId: string, result: CritiqueResult): 
 /** A failed critique doesn't count toward the free limits (spec 5). */
 export async function failVersion(versionId: string): Promise<void> {
   await createAdminClient().from("versions").update({ status: "failed" }).eq("id", versionId);
+}
+
+/** Whether the signed-in user is Pro, read through row-level security. */
+export async function loadIsPro(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("is_pro").maybeSingle();
+  return data?.is_pro === true;
 }
 
 /** Loads a plan as the signed-in user (row-level security), or null if it isn't theirs. */
