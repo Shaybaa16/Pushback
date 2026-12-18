@@ -260,6 +260,22 @@ export function PlanView({ plan, isPro = false }: { plan: PlanWithVersions; isPr
       ) : null}
       {toast ? <Toast message={toast.message} tone={toast.tone} onDone={() => setToast(null)} /> : null}
 
+      <div className="-mb-6 flex flex-col gap-1">
+        <p className="text-xs font-medium text-muted-foreground">
+          {pro ? (
+            <Link href="/plans" className="hover:text-foreground">
+              My plans
+            </Link>
+          ) : (
+            "Your plan"
+          )}
+          {shown ? <> · v{shown.n}</> : null}
+        </p>
+        <h1 className="truncate text-base font-semibold" title={plan.title}>
+          {plan.title}
+        </h1>
+      </div>
+
       {top}
 
       <section className="flex flex-col gap-5 border-t pt-10" aria-labelledby="revise-heading">
@@ -269,6 +285,7 @@ export function PlanView({ plan, isPro = false }: { plan: PlanWithVersions; isPr
           </h2>
           <p className="text-sm text-muted-foreground">Sharpen it, then re-score it.</p>
         </div>
+        <div className="rounded-2xl border bg-card p-5 shadow-xs sm:p-7">
         <PlanForm
           value={draft}
           onChange={(v) => {
@@ -282,6 +299,7 @@ export function PlanView({ plan, isPro = false }: { plan: PlanWithVersions; isPr
           canSubmit={(p) => p.offer !== latestText.offer || p.channel !== latestText.channel}
           hint={hint}
         />
+        </div>
         <div>
           <Link href="/" className={buttonVariants({ variant: "link", className: "px-0" })}>
             Start a different plan

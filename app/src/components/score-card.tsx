@@ -7,6 +7,8 @@ export const SCORE_LABELS = {
   offer: "Offer",
 } as const;
 
+const BAND_FILL = { low: "bg-red-500", mid: "bg-amber-500", high: "bg-green-600" } as const;
+
 const BAND_STYLES = {
   low: "border-red-200 bg-red-50 text-red-800",
   mid: "border-amber-200 bg-amber-50 text-amber-900",
@@ -16,7 +18,7 @@ const BAND_STYLES = {
 export function ScoreCard({ label, score, reason }: { label: string; score: number; reason: string }) {
   const band = scoreBand(score);
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4" data-testid="score-card">
+    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-xs" data-testid="score-card">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-sm font-semibold">{label}</h4>
         <span
@@ -26,6 +28,9 @@ export function ScoreCard({ label, score, reason }: { label: string; score: numb
           {score}
           <span className="text-xs font-medium opacity-70">/10</span>
         </span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+        <div className={cn("h-full rounded-full", BAND_FILL[band])} style={{ width: `${score * 10}%` }} />
       </div>
       <p className="text-sm leading-relaxed text-muted-foreground">{reason}</p>
     </div>
