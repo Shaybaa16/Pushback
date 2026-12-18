@@ -1,4 +1,6 @@
 {
+  // LOCAL STACK ONLY. Never `supabase config push` this file: it would switch anonymous
+  // sign-ins off in production. Hosted Auth settings live in supabase/hosted-auth/.
   "$schema": "https://supabase.com/schemas/config/v1.json",
   // For detailed configuration reference documentation, visit:
   // https://supabase.com/docs/guides/local-development/cli/config

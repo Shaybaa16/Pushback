@@ -1,0 +1,16 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "pushback-auth-only",
+  "auth": {
+    "site_url": "https://pushback-mu.vercel.app",
+    "additional_redirect_urls": ["https://pushback-mu.vercel.app/**"],
+    "rate_limit": { "anonymous_users": 300 },
+    "email": {
+      "otp_length": 6,
+      "template": {
+        "email_change": { "subject": "Your Pushback code: {{ .Token }}", "content_path": "./supabase/templates/email_change.html" },
+        "magic_link": { "subject": "Your Pushback sign-in code: {{ .Token }}", "content_path": "./supabase/templates/magic_link.html" }
+      }
+    }
+  }
+}

@@ -1,4 +1,6 @@
-# Supabase email templates (founder pastes these; plan step 9)
+# Supabase email templates (plan step 9)
+
+**Applied 2026-12-18** with the CLI from `app/supabase/hosted-auth/` (the founder's OK): templates, 6-digit codes, anonymous sign-ins 300/hour, site URL. The Gmail sender was already set up. Kept below for reference.
 
 Supabase dashboard → **Authentication → Emails → Templates**. Both emails show the 6-digit code (`{{ .Token }}`), because the founder types it on the same screen (spec 3.4, G7). No links to click.
 
