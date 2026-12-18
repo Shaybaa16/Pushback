@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/site-footer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
@@ -26,6 +27,7 @@ export default function SignInPage() {
           .
         </p>
       </main>
+      <SiteFooter />
     </div>
   );
 }

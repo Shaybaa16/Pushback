@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/site-footer";
 import { formatDistanceToNowStrict } from "@/lib/dates";
 import type { Metadata } from "next";
 import { io } from "next/cache";
@@ -28,6 +29,7 @@ export default function PlansPage() {
           <Plans />
         </Suspense>
       </main>
+      <SiteFooter />
     </div>
   );
 }

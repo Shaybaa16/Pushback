@@ -26,7 +26,7 @@ Domain rules are pure functions with unit tests: `limits.ts` (free rules, rate l
 
 ## Quality
 - **Unit:** Vitest, 49 tests (one per free rule in the spec).
-- **E2E:** Playwright at 1280px and 390px, mock AI, real Supabase: 32 tests (examples, re-score, paywall, export lock, My plans, rate-limit and sign-in-cap messages).
+- **E2E:** Playwright at 1280px and 390px, mock AI, real Supabase: 30 tests (examples, re-score, paywall, export lock, My plans, rate-limit and sign-in-cap messages).
 - **Evals:** `npm run eval` runs real models on the cases in `docs/evals.md` with a judge from a different model; reports in `app/evals/results/`.
 - **Live checks:** a real email-code round trip and a full test-mode payment (checkout → Pro → portal → cancel → webhook switches Pro off).
 

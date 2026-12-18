@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/site-footer";
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
@@ -25,6 +26,7 @@ export default function PlanPage({ params }: PageProps<"/p/[planId]">) {
           <Plan params={params} />
         </Suspense>
       </main>
+      <SiteFooter />
     </div>
   );
 }

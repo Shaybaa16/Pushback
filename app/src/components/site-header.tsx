@@ -9,6 +9,9 @@ export function SiteHeader() {
         Push<span className="text-primary">back</span>
       </Link>
       <nav className="flex items-center gap-5 text-sm font-medium">
+        <Link href="/about" className="hidden text-muted-foreground hover:text-foreground sm:inline">
+          About
+        </Link>
         <Link href="/#pricing" className="text-muted-foreground hover:text-foreground">
           Pricing
         </Link>

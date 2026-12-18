@@ -13,8 +13,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://pushback-mu.vercel.app"),
   title: "Pushback: your go-to-market plan, pressure-tested",
-  description: "Get the pushback a sharp advisor would give your go-to-market plan.",
+  description:
+    "Write your go-to-market plan in two sentences. Get a blunt verdict, your riskiest assumption, three scores and a test to run this week. Free to try, no sign-up.",
+  openGraph: {
+    title: "Pushback: your go-to-market plan, pressure-tested",
+    description: "The honest second opinion on your go-to-market plan. Free to try, no sign-up.",
+    siteName: "Pushback",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "Pushback", description: "Your go-to-market plan, pressure-tested." },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

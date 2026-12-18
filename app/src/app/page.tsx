@@ -1,7 +1,9 @@
-import { Check, PenLine, RefreshCw, Swords } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, PenLine, RefreshCw, Swords } from "lucide-react";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { PushbackTool } from "@/components/pushback-tool";
 import { SampleCritique } from "@/components/sample-critique";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { FREE_OWN_PLANS, FREE_RESCORES, PRO_PRICE_USD } from "@/lib/limits";
 
@@ -20,6 +22,33 @@ const FREE_FEATURES = [
   "No account needed",
 ];
 
+const FAQ = [
+  {
+    q: "Who is Pushback for?",
+    a: "Founders before their first paying customers: you have an idea and a rough plan for reaching buyers, and you want to know where it breaks before you spend months on it.",
+  },
+  {
+    q: "Isn't this just ChatGPT with a prompt?",
+    a: "It's built to disagree with you. Every critique is scored against a written guide for testing a market, which looks for the usual traps: a customer group that's too broad, a channel that doesn't reach the buyers, an offer with no reason to switch.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "No. You can try the examples and write a plan of your own without signing up. Add an email only when you want to keep going, so your plans stay yours.",
+  },
+  {
+    q: "Is my plan private?",
+    a: "Yes. Only you can read your plans. We never send plan text to analytics, never share it, and never use it to train models.",
+  },
+  {
+    q: "How accurate is it?",
+    a: "It's an AI opinion and it can be wrong; you know your market best. Use it the way you'd use a sharp friend: to find the question you've been avoiding, then go test it.",
+  },
+  {
+    q: "Can I cancel Pro?",
+    a: "Anytime, from Manage subscription. Pro stays on until the end of the month you paid for.",
+  },
+];
+
 const PRO_FEATURES = [
   "Unlimited plans and re-scores",
   "Every version saved, with a score trend",
@@ -34,7 +63,9 @@ export default function Home() {
       <SiteHeader />
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-20 px-5 pt-6 pb-20 sm:px-6 sm:pt-10">
-        <PushbackTool />
+        <div id="try" className="scroll-mt-24">
+          <PushbackTool />
+        </div>
 
         <section aria-labelledby="sample-heading" className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
@@ -85,29 +116,37 @@ export default function Home() {
             />
           </div>
         </section>
+
+        <section aria-labelledby="faq-heading" className="flex flex-col gap-6">
+          <h2 id="faq-heading" className="text-2xl font-bold tracking-tight">
+            Questions
+          </h2>
+          <div className="flex flex-col divide-y rounded-2xl border bg-card shadow-xs">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+                  {item.q}
+                  <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <p className="pt-3 text-[15px] leading-relaxed text-muted-foreground">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="flex flex-col items-start gap-5 rounded-3xl bg-foreground px-6 py-10 text-background sm:px-10 sm:py-12">
+          <h2 className="max-w-md text-3xl leading-tight font-bold tracking-tight text-balance">
+            Find the hole in your plan before your customers do.
+          </h2>
+          <p className="max-w-md text-background/70">Two sentences, about ten seconds, no sign-up.</p>
+          <Link href="/#try" className={buttonVariants({ size: "lg", className: "h-11 gap-2 px-5 text-base" })}>
+            Pressure-test my plan
+            <ArrowRight aria-hidden />
+          </Link>
+        </section>
       </main>
 
-      <footer className="border-t bg-card/60">
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-5 py-8 text-xs leading-relaxed text-muted-foreground sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm font-extrabold tracking-tight text-foreground">
-              Push<span className="text-primary">back</span>
-            </span>
-            <nav className="flex gap-4 text-sm" aria-label="Footer">
-              <Link href="/#pricing" className="hover:text-foreground">
-                Pricing
-              </Link>
-              <Link href="/signin" className="hover:text-foreground">
-                Sign in
-              </Link>
-            </nav>
-          </div>
-          <div className="flex flex-col gap-1">
-            <p>This is a demo: payments run in Stripe test mode, so no real money moves.</p>
-            <p>Critiques are in English. Plans are processed by AI providers (Groq, with Google Gemini as a backup).</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
